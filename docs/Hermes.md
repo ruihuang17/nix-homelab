@@ -54,8 +54,9 @@ the NixOS module is `inputs.hermes-agent.nixosModules.default`.
   `hermes-backend.service`. `dashboard` mode includes `serve` (the `/api/ws` and
   `/api/pty` sockets used by the dashboard's embedded chat).
 - `settings` is rendered into `/var/lib/hermes/.hermes/config.yaml` by the
-  module. Current settings: default model
-  `deepseek/deepseek-v4.1-flash-1017`, `toolsets = [ "all" ]`, local terminal
+  module. Current settings: provider `openai-codex` with default model
+  `gpt-6.1-terra` (the Codex OAuth login lives in `auth.json`, set up with the
+  Hermes CLI, not in Nix), `toolsets = [ "all" ]`, local terminal
   with a 180 s timeout, memory/profile enabled, and Discord enabled
   (`platforms.discord.enabled = true`).
 - `settings.discord = { require_mention = true; auto_thread = true;
@@ -67,11 +68,9 @@ the NixOS module is `inputs.hermes-agent.nixosModules.default`.
 - `settings.dashboard.oauth.self_hosted` points at the Kanidm client:
   `issuer = "https://idm.estrogenuinely.ca/oauth2/openid/hermes"`,
   `client_id = "hermes"`, `scopes = "openid profile email"`.
-- `environmentFiles = [ config.age.secrets.hermes-env.path
-  config.age.secrets.hermes-discord.path ]` builds
+- `environmentFiles = [ config.age.secrets.hermes-discord.path ]` builds
   `/var/lib/hermes/.hermes/.env` (owner `hermes:hermes`, mode `0640`,
-  regenerated on activation) from the OpenRouter key
-  (`hosts/satsuma/secrets/hermes-env.age`) and the Discord bot token
+  regenerated on activation) from the Discord bot token
   (`hosts/satsuma/secrets/hermes-discord.age`, which contains only
   `DISCORD_BOT_TOKEN`).
 - `environment = { DISCORD_ALLOWED_USERS =
@@ -82,6 +81,15 @@ the NixOS module is `inputs.hermes-agent.nixosModules.default`.
   target for cron/CLI sends.
 - `addToSystemPackages = true` puts `hermes` on the system PATH;
   `extraPackages = [ pkgs.nix ]` lets the agent use `nix` from its shell.
+
+### Not in Nix (by choice)
+
+Cron jobs (`cron/jobs.json`), their scripts (`~/.hermes/scripts/`), custom
+skills, `SOUL.md`, memories and the openai-codex OAuth login (`auth.json`) live
+only in `/var/lib/hermes/.hermes`. Manage them with `hermes cron …`, the
+dashboard or Discord. They survive rebuilds but not loss of satsuma's state, so
+snapshots of `/var/lib/hermes` are the only backup. After a wipe, sign in again
+with `sudo -u hermes -H hermes auth add openai-codex`.
 
 ### Discord bot
 
@@ -200,7 +208,7 @@ ls /hdd/mediaSrv/media /hdd/mediaSrv/torrent
   (root `0400`). `hermes-agent.service` gets it via
   `EnvironmentFile=-/run/hermes-media/env`.
 - `settings.terminal.env_passthrough` lists the four secret names so Hermes'
-  terminal scrubber forwards them to child commands; the OpenRouter key stays
+  terminal scrubber forwards them to child commands; provider credentials stay
   stripped.
 - `hermes-media-acl.service` sets `acltype=posixacl` on the `hdd/mediaSrv`
   dataset and adds `user:hermes:r-x` ACLs on `/hdd/mediaSrv`, its `media` and
@@ -360,6 +368,5 @@ If the ACLs disappear (for example after a manual `chmod`), restart
   permission would reduce blast radius if qBittorrent supports it in the UI.
 - Single shared workspace and shell for every dashboard user. Per-user profiles
   are possible in Hermes, but the module currently runs one `hermes` identity.
-- The auxiliary model lane uses the same paid model; set
-  `auxiliary.free_only = true` or an `auxiliary.openrouter_model` ending in
-  `:free` if spend matters.
+- The auxiliary model lane uses the main Codex provider; there is no OpenRouter
+  key any more, so OpenRouter `:free` models are not an option.

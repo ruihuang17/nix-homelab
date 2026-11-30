@@ -28,7 +28,6 @@ in
   "grafana_admin_pass.age".publicKeys = common;
   "grafana_secret_key.age".publicKeys = common;
   "grafana_oidc_secret.age".publicKeys = common;
-  "hermes-env.age".publicKeys = common;
   "hermes-discord.age".publicKeys = common;
   "jellyfin-api-key.age".publicKeys = common;
   "kiro-gateway-env.age".publicKeys = common;

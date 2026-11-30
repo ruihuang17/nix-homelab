@@ -6,19 +6,9 @@
 }:
 let
   homelab = import ../../../homelab.nix;
-  careerOpsScan = pkgs.writeShellScript "career-ops-scan.sh" ''
-    cd /ssd/data/career-ops && exec node scan.mjs --quiet
-  '';
 in
 {
   imports = [ inputs.hermes-agent.nixosModules.default ];
-
-  age.secrets.hermes-env = {
-    file = ../secrets/hermes-env.age;
-    mode = "0400";
-    owner = "hermes";
-    group = "hermes";
-  };
 
   age.secrets.hermes-discord = {
     file = ../secrets/hermes-discord.age;
@@ -46,7 +36,10 @@ in
     };
 
     settings = {
-      model.default = "deepseek/deepseek-v4.1-flash-1017";
+      model = {
+        provider = "openai-codex";
+        default = "gpt-6.1-terra";
+      };
       toolsets = [ "all" ];
       terminal = {
         backend = "local";
@@ -91,7 +84,6 @@ in
       PROMETHEUS_URL = "http://127.0.0.1:9090";
     };
     environmentFiles = [
-      config.age.secrets.hermes-env.path
       config.age.secrets.hermes-discord.path
     ];
     addToSystemPackages = true;
@@ -140,14 +132,10 @@ in
   };
 
   # Hermes starts in /var/lib/hermes/workspace, so link the checkout there.
-  # The scan script is what `hermes cron create --no-agent --script` runs:
-  # scan.mjs only reads public job-board APIs and appends to data/pipeline.md
-  # and data/scan-history.tsv, so the job costs no model tokens. The schedule
-  # itself lives in Hermes (`hermes cron list`), not here.
+  # Cron jobs, their scripts (~/.hermes/scripts), custom skills and SOUL.md are
+  # Hermes state, managed with `hermes cron` / the dashboard, not here.
   systemd.tmpfiles.rules = [
     "L+ /var/lib/hermes/workspace/career-ops - - - - /ssd/data/career-ops"
-    "d /var/lib/hermes/.hermes/scripts 2770 hermes hermes -"
-    "C+ /var/lib/hermes/.hermes/scripts/career-ops-scan.sh 0750 hermes hermes - ${careerOpsScan}"
   ];
 
   systemd.services.hermes-media-keys = {
