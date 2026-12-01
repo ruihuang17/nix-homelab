@@ -44,6 +44,7 @@
     ./system/storage.nix
     ./system/auto-upgrade.nix
 
+    ./ai/matrix-dot-mcp.nix
     ./ai/hermes.nix
     ./ai/kiro-gateway.nix
     ./ai/opencode.nix

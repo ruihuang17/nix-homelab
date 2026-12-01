@@ -40,5 +40,7 @@ in
   "email-mcp-pass.age".publicKeys = common;
   "email-mcp-hotmail-token.age".publicKeys = common;
   "email-mcp-uw-token.age".publicKeys = common;
+  "dot-mcp-runtime-key.age".publicKeys = common;
+  "dot-mcp-room-settings.age".publicKeys = common;
   "tofu_env.age".publicKeys = common;
 }
