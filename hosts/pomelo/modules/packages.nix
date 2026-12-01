@@ -48,6 +48,8 @@
     ethtool
     claude-code
     appimage-run
+    chatgpt
+    codex
 
     # Documents
     libreoffice-qt
