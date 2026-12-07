@@ -86,6 +86,7 @@ in
     opencode
     inputs.agenix.packages.${stdenv.hostPlatform.system}.default
     starship
+    nh
   ];
 
   # mkDefault so a host can opt out (pomelo sets PermitRootLogin = "no").
