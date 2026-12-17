@@ -43,4 +43,5 @@ in
   "dot-mcp-runtime-key.age".publicKeys = common;
   "dot-mcp-room-settings.age".publicKeys = common;
   "tofu_env.age".publicKeys = common;
+  "serpapi-key.age".publicKeys = common;
 }

@@ -204,6 +204,15 @@ in
     group = "root";
   };
 
+  # SerpApi key for the Google Flights cash-fare checks. Stored without a
+  # trailing newline so it can be read verbatim.
+  age.secrets.serpapi-key = lib.mkIf (builtins.pathExists ../secrets/serpapi-key.age) {
+    file = ../secrets/serpapi-key.age;
+    mode = "0400";
+    owner = "root";
+    group = "root";
+  };
+
   # Refresh token for the UWaterloo IMAP account. The proxy below owns the
   # on-disk copy after first start; this is the seed and recovery token.
   age.secrets.email-mcp-uw-token = {
@@ -239,6 +248,14 @@ in
           environment = {
             XDG_CONFIG_HOME = "/etc/email-mcp-uw";
           };
+        };
+
+        # Award flight search. Remote Streamable HTTP server with OAuth (PKCE +
+        # DCR); sign in with the Pro account via `/mcps`. Tokens are stored by
+        # OpenCode, not in this file.
+        seats-aero = {
+          type = "remote";
+          url = "https://seats.aero/mcp";
         };
       } // lib.optionalAttrs emailEnabled {
         email = {
