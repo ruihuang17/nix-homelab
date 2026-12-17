@@ -64,6 +64,16 @@ in
         ];
       };
 
+      # agent: lena's weather services (nowcastd, dashd; 2026-12-11), as on marigold: systemd user units,
+      # lingering, no sudo. Created imperatively that day with this same uid (no rebuild then); this keeps it.
+      users.users.agent = {
+        uid = 1002;
+        isNormalUser = true;
+        shell = pkgs.bash;
+        linger = true;
+        openssh.authorizedKeys.keys = homelab.users.lena.keys;
+      };
+
       users.users.root = {
         shell = pkgs.fish;
         openssh.authorizedKeys.keys = homelab.users.rhuang.keys ++ homelab.users.lena.keys;
