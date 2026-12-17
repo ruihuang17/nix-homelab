@@ -84,10 +84,9 @@ in
       };
       extraConfig = {
         code-challenge-method = "S256";
-        # Kanidm's preferred_username is the short name ("rhuang") once
-        # `prefer-short-username` is set on the client.
+        # The app reads X-Auth-Request-Preferred-Username, which is the short
+        # name ("rhuang") once `prefer-short-username` is set on the client.
         oidc-email-claim = "email";
-        user-id-claim = "preferred_username";
         skip-provider-button = true;
         whitelist-domain = host;
       };
