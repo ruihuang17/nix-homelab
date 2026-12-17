@@ -12,6 +12,11 @@
       url = "github:ruihuang17/grove";
       flake = false;
     };
+    # Budgeting app (private repo). Exports a package and services.segment.
+    segment = {
+      url = "git+ssh://git@github.com/ruihuang17/segment";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # macOS host (lime). `master` corresponds to nixpkgs-unstable; nix-darwin
     # refuses to evaluate against a mismatched release branch.
     nix-darwin = {

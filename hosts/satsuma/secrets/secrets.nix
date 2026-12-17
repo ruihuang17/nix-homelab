@@ -44,4 +44,7 @@ in
   "dot-mcp-room-settings.age".publicKeys = common;
   "tofu_env.age".publicKeys = common;
   "serpapi-key.age".publicKeys = common;
+  "segment-plaid-env.age".publicKeys = common;
+  "segment-token-key.age".publicKeys = common;
+  "oauth2-proxy-env.age".publicKeys = common;
 }

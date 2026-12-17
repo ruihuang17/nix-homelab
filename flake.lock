@@ -210,7 +210,28 @@
         "grove": "grove",
         "hermes-agent": "hermes-agent",
         "nix-darwin": "nix-darwin",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "segment": "segment"
+      }
+    },
+    "segment": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797487611,
+        "narHash": "sha256-xW7lcqYriPLiyN0oA8YKY5JT5ugvN4HspYIhNAF3cx0=",
+        "ref": "refs/heads/main",
+        "rev": "72b5362ae2067afc0cf805f4889c9fdac69ce175",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/ruihuang17/segment"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/ruihuang17/segment"
       }
     },
     "uv2nix": {

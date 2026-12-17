@@ -420,6 +420,31 @@ in
                   summary = "The sms-bridge-monitor collector has not run in 10 minutes. Check journalctl -u sms-bridge-monitor.";
                   labels.severity = "warning";
                 })
+                # Segment budgeting app, from hosts/satsuma/apps/segment.nix.
+                (mkRule {
+                  uid = "homelab-segment-login-required";
+                  title = "Segment bank needs login";
+                  expr = ''max by (institution) (segment_item_status{status="login_required"}) == bool 1'';
+                  forDur = "10m";
+                  summary = "{{ $labels.institution }} stopped syncing until you log in again. Open https://segment.local.estrogenuinely.ca/#accounts.";
+                  labels.severity = "warning";
+                })
+                (mkRule {
+                  uid = "homelab-segment-sync-error";
+                  title = "Segment bank sync failing";
+                  expr = ''max by (institution) (segment_item_status{status="error"}) == bool 1'';
+                  forDur = "10m";
+                  summary = "Syncing {{ $labels.institution }} failed. The error is on the Accounts page; journalctl -u segment-sync has details.";
+                  labels.severity = "warning";
+                })
+                (mkRule {
+                  uid = "homelab-segment-sync-stale";
+                  title = "Segment sync stale";
+                  expr = "time() - max(segment_sync_last_run_timestamp_seconds) > bool 129600";
+                  forDur = "30m";
+                  summary = "The Segment daily sync has not finished in 36 hours. Check systemctl status segment-sync.timer.";
+                  labels.severity = "warning";
+                })
                 # UniFi network gear, from the unpoller exporter in grove.nix.
                 # The controller reports uptime 0 for a device it has lost
                 # (USW Aggregation, 2026-11-20). label_replace puts the device

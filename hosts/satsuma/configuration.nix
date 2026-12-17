@@ -18,6 +18,7 @@
     ./apps/pancakeslicer.nix
     ./apps/vaultwarden.nix
     ./apps/nextcloud
+    ./apps/segment.nix
 
     ./media/qbittorrent.nix
     ./media/immich.nix
