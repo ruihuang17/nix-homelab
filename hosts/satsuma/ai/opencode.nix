@@ -257,6 +257,15 @@ in
           type = "remote";
           url = "https://seats.aero/mcp";
         };
+
+        # Plaid developer MCP (scope mcp:developer). Same OAuth flow as
+        # seats-aero: PKCE + dynamic client registration against
+        # api.dashboard.plaid.com; sign in with the Plaid Dashboard account via
+        # `/mcps`. Tokens are stored by OpenCode, not in this file.
+        plaid = {
+          type = "remote";
+          url = "https://mcp.plaid.com/mcp";
+        };
       } // lib.optionalAttrs emailEnabled {
         email = {
           type = "local";
