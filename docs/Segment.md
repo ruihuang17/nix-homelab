@@ -79,7 +79,7 @@ another of the 10.
 ## Updating the app
 
 ```sh
-cd /srv/opencode/workspace/segment   # or any checkout
+cd /var/lib/code/segment   # or any checkout
 git push
 cd /etc/nixos
 GIT_SSH_COMMAND="ssh -i /root/.ssh/general -o IdentitiesOnly=yes" nix flake update segment
