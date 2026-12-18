@@ -87,6 +87,9 @@ in
         # The app reads X-Auth-Request-Preferred-Username, which is the short
         # name ("rhuang") once `prefer-short-username` is set on the client.
         oidc-email-claim = "email";
+        # Returns the ID token in Authorization so the app can show the
+        # Kanidm display name (the `name` claim) instead of the username.
+        set-authorization-header = true;
         skip-provider-button = true;
         whitelist-domain = host;
       };
