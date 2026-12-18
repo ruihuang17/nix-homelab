@@ -22,6 +22,11 @@ user_pref("mail.server.server1.authMethod", 10); // OAuth2
 user_pref("mail.server.server1.clientid", "ab787c2f-64f9-4043-afc6-ae787b788dad");
 user_pref("mail.server.server1.login_at_startup", true);
 user_pref("mail.server.server1.check_new_mail", true);
+// Outlook polling should use a fresh connection after an idle period.
+user_pref("mail.server.server1.use_idle", false);
+user_pref("mail.server.server1.check_time", 5);
+user_pref("mail.server.server1.timeout", 2); // cached connection age in minutes
+user_pref("mail.server.server1.max_cached_connections", 2);
 user_pref("mail.server.server1.namespace.personal", "\"\"");
 user_pref("mail.server.server1.trash_folder_name", "Deleted Items");
 
@@ -125,6 +130,11 @@ user_pref("mail.server.server4.socketType", 3); // TLS
 user_pref("mail.server.server4.authMethod", 10); // OAuth2
 user_pref("mail.server.server4.login_at_startup", true);
 user_pref("mail.server.server4.check_new_mail", true);
+// Poll for new mail instead of holding an open IMAP IDLE connection.
+user_pref("mail.server.server4.use_idle", false);
+user_pref("mail.server.server4.check_time", 5);
+user_pref("mail.server.server4.timeout", 2); // cached connection age in minutes
+user_pref("mail.server.server4.max_cached_connections", 2);
 user_pref("mail.server.server4.namespace.personal", "\"\"");
 user_pref("mail.server.server4.trash_folder_name", "Deleted");
 

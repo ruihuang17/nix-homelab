@@ -50,11 +50,14 @@
     appimage-run
     chatgpt
     codex
+    opencode-desktop
 
     # Documents
     libreoffice-qt
     typst
     obsidian
 
+    # Utility
+    kdePackages.kcalc
   ];
 }
