@@ -221,11 +221,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797568605,
-        "narHash": "sha256-K2aho8y8bHtsgQ9oxD+95Vjsz+L4YFGho5YfGUEAVRI=",
+        "lastModified": 1797568700,
+        "narHash": "sha256-OlbI95OpIAlgCKlgk5yoNTxVqYa64Ny8Z2pmbc+T/u0=",
         "ref": "refs/heads/main",
-        "rev": "c0fe1ddc3bde8739109f04def88273fb853798a7",
-        "revCount": 27,
+        "rev": "305d24dcc918edd25f66a62b4649ac0a18b17c78",
+        "revCount": 28,
         "type": "git",
         "url": "ssh://git@github.com/ruihuang17/segment"
       },
