@@ -85,6 +85,8 @@ in
     description = "Read recent messages from the configured Matrix room";
     environment.MATRIX_MCP_EXECUTABLE = matrixMcp;
     serviceConfig = {
+      User = "opencode";
+      Group = "opencode";
       ExecCondition = beforeExpiry;
       ExecStart = "${reader} --backend";
       LoadCredential = "room-settings:${roomSettings}";

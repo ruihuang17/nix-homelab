@@ -44,16 +44,22 @@ on loopback. The wildcard ACME certificate already covers
 | Area | Choice | Rationale |
 | ---- | ------ | --------- |
 | Process | `opencode serve` under systemd | Foreground server, fixed port/password, standard supervision. Unlike the per-user background service, it is not tied to an interactive login. |
-| User | `root` (changed 2026-10-31 23:20, at the owner's request) | The agent administers the box: `nixos-rebuild`, `systemctl`, `/etc/nixos`, other services' data. Accepts that the web password is effectively root on satsuma. |
+| User | `opencode` system account with passwordless sudo | Routine tools run as `opencode`; use `sudo` for host administration. Anyone who can run tools on this OpenCode instance can still obtain root on satsuma. |
 | Bind | `127.0.0.1:4096` | Only nginx can reach it. |
 | Ingress | nginx vhost on `opencode.local.estrogenuinely.ca` | CNAME to `satsuma` in Technitium; wildcard cert covers it. |
 | TLS | existing `estrogenuinely.ca` wildcard | DNS-01 via Cloudflare; covers `*.local.estrogenuinely.ca`. |
 | Auth | OpenCode password (basic auth for API, cookie for web UI) | Built in. Username is always `opencode`; password from agenix. |
 | Network ACL | nginx allow LAN + Tailnet, deny everything else | Defence in depth even if 443 is reachable from the WAN. |
 | Data | `/var/lib/opencode`, seeded from root's existing store | Preserves the 72 MB session DB and the OpenRouter credential. `/var` is already in the restic offsite set. |
-| Workspace | `/srv/opencode/workspace` (`root:opencode-workspace`, setgid) | Optional tidy place for checkouts; `rhuang` can add them. Root can write anywhere, so this is convention, not a boundary. |
+| Workspace | `/srv/opencode/workspace` (`root:opencode-workspace`, setgid) | `rhuang` and `opencode` can add checkouts. The `/etc/nixos` deployment checkout is root-owned. |
 | Secrets | agenix `opencode-password.age` | No plaintext password in the Nix store or the repo. |
-| Sandbox | none | Removed with the switch to `User=root`: any filesystem restriction would block the agent from doing what it was made root for. `PrivateTmp` and `NoNewPrivileges` are off too, so shells behave like a normal root login. |
+| Sandbox | none | The service needs to be able to elevate through the NixOS sudo wrapper. |
+
+For host changes, use `sudo oc-rebuild` from OpenCode. It runs the switch in a
+detached unit. Use `sudo -H git -C /etc/nixos …` for administration of the
+deployment checkout with root's Git credentials. Use a standalone checkout in
+`/srv/opencode/workspace` for Git operations as `opencode`; root's SSH and GitHub
+CLI credentials are no longer linked into the service home.
 
 Why not the shared background service (`opencode service`)? It is designed for a
 desktop session: it auto-starts on demand, stores its config in
@@ -506,7 +512,7 @@ Revoke the device from Element/Synapse if the token leaks.
 
 `matrix-mcp-login` is the recovery path if `/var/lib/opencode` is lost or
 `matrix-mcp auth logout` is run. To revoke the credentials locally, run
-`sudo HOME=/var/lib/opencode matrix-mcp auth logout` (this also deletes the
+`sudo -u opencode -H matrix-mcp auth logout` (this also deletes the
 device's E2EE store). The E2EE store is device-specific: a new login creates a
 new device and cannot decrypt messages sent before it unless keys are imported.
 

@@ -192,9 +192,9 @@ in
   # OpenCode's {file:...} substitution yields the exact credential.
   age.secrets.email-mcp-pass = lib.mkIf emailEnabled {
     file = emailSecret;
-    mode = "0400";
+    mode = "0440";
     owner = "root";
-    group = "root";
+    group = "opencode";
   };
 
   age.secrets.email-mcp-hotmail-token = {
@@ -208,9 +208,9 @@ in
   # trailing newline so it can be read verbatim.
   age.secrets.serpapi-key = lib.mkIf (builtins.pathExists ../secrets/serpapi-key.age) {
     file = ../secrets/serpapi-key.age;
-    mode = "0400";
+    mode = "0440";
     owner = "root";
-    group = "root";
+    group = "opencode";
   };
 
   # Refresh token for the UWaterloo IMAP account. The proxy below owns the
@@ -305,8 +305,8 @@ in
           };
         };
       } // lib.optionalAttrs config.services.segment.enable {
-        # Segment budgeting app, over its API socket. OpenCode runs as root,
-        # so it can reach /run/segment/http.sock; the app only admits rhuang.
+        # The service's supplementary group grants access to the local API
+        # socket; the app admits only the configured user.
         segment = {
           type = "local";
           command = [ (lib.getExe' config.services.segment.package "segment-mcp") ];
@@ -452,20 +452,35 @@ in
     };
   };
 
-  # The service runs as root so the agent can administer the host (nixos-rebuild,
-  # systemctl, /etc/nixos, other services' data). There is deliberately no
-  # filesystem sandbox: anything else would defeat that purpose.
+  users.groups.opencode = { };
   users.groups.opencode-workspace = { };
+  users.users.opencode = {
+    isSystemUser = true;
+    group = "opencode";
+    home = "/var/lib/opencode";
+    shell = pkgs.bashInteractive;
+    extraGroups = [ "opencode-workspace" ];
+  };
   users.users.rhuang.extraGroups = [ "opencode-workspace" ];
+
+  # Host administration is explicit in the agent's shells (e.g. sudo
+  # oc-rebuild). The account can still exercise full root authority.
+  security.sudo.extraRules = [
+    {
+      users = [ "opencode" ];
+      runAs = "root";
+      commands = [
+        {
+          command = "ALL";
+          options = [ "NOPASSWD" ];
+        }
+      ];
+    }
+  ];
 
   systemd.tmpfiles.rules = [
     "d /srv/opencode 2770 root opencode-workspace -"
     "d /srv/opencode/workspace 2770 root opencode-workspace -"
-    # The service runs as root with HOME=/var/lib/opencode (Matrix credentials
-    # live there). Share root's gh login and SSH keys so git and gh work in the
-    # agent's shells. Plain `L` never replaces an existing path.
-    "L /var/lib/opencode/.config/gh - - - - /root/.config/gh"
-    "L /var/lib/opencode/.ssh - - - - /root/.ssh"
   ];
 
   systemd.services.opencode = {
@@ -492,13 +507,14 @@ in
       # and agent shells always see the *current* system profile
       # (nixos-rebuild, systemctl, nix, git, nixd) even though the process is
       # never restarted by a switch.
-      PATH = lib.mkForce "/run/current-system/sw/bin:/run/wrappers/bin:/nix/var/nix/profiles/default/bin";
+      PATH = lib.mkForce "/run/wrappers/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin";
     };
 
     serviceConfig = {
       Type = "simple";
-      User = "root";
-      Group = "root";
+      User = "opencode";
+      Group = "opencode";
+      SupplementaryGroups = lib.optional config.services.segment.enable "segment";
       WorkingDirectory = "/var/lib/opencode";
       ExecStart = "${pkgs.opencode}/bin/opencode serve --hostname 127.0.0.1 --port ${toString port}";
       EnvironmentFile = [
@@ -525,7 +541,7 @@ in
   # sudo opencode-pair -> one-time login URL for a browser or the mobile app.
   environment.systemPackages = [
     # The MCP server is launched by OpenCode, but keeping it on PATH lets an
-    # admin re-run `matrix-mcp auth ...` and `matrix-mcp e2ee setup` directly.
+    # admin re-run `matrix-mcp auth ...` and `matrix-mcp e2ee setup` as opencode.
     matrix-mcp
 
     # IMAP/SMTP MCP for the self-hosted mailbox, plus a helper to (re)encrypt
@@ -578,22 +594,24 @@ in
       fi
       state_dir=/var/lib/opencode/.config/matrix-mcp
       config=$state_dir/config.json
-      if [ -e "$config" ] && [ "''${1:-}" != "--force" ]; then
+      run_as_opencode() {
+        ${lib.getExe' pkgs.util-linux "runuser"} -u opencode -- \
+          ${pkgs.coreutils}/bin/env HOME=/var/lib/opencode XDG_CONFIG_HOME=/var/lib/opencode/.config "$@"
+      }
+      if [ "''${1:-}" != "--force" ] && run_as_opencode ${pkgs.coreutils}/bin/test -e "$config"; then
         echo "matrix-mcp is already configured at $config; pass --force to create a new device." >&2
         exit 1
       fi
-      set -a
       . ${config.age.secrets.synapse_shared_secret_auth.path}
-      set +a
-      install -d -m 0700 -o root -g root "$state_dir"
+      run_as_opencode ${pkgs.coreutils}/bin/install -d -m 0700 "$state_dir"
       # Feed the password on stdin rather than argv, so it never appears in
       # the process list.
-      printf '%s\n' "$SHARED_SECRET_AUTH" | HOME=/var/lib/opencode ${matrix-mcp}/bin/matrix-mcp auth password \
+      printf '%s\n' "$SHARED_SECRET_AUTH" | run_as_opencode ${matrix-mcp}/bin/matrix-mcp auth password \
         https://matrix.estrogenuinely.ca \
         @rhuang:estrogenuinely.ca \
         --device-name "matrix-mcp (OpenCode)" \
         --config "$config"
-      chmod 0600 "$config"
+      run_as_opencode ${pkgs.coreutils}/bin/chmod 0600 "$config"
     '')
 
     # Detached switch. systemd-run puts the rebuild in its own cgroup
