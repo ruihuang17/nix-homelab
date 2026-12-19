@@ -304,6 +304,16 @@ in
             XDG_CONFIG_HOME = "/etc/email-mcp-hotmail";
           };
         };
+      } // lib.optionalAttrs config.services.segment.enable {
+        # Segment budgeting app, over its API socket. OpenCode runs as root,
+        # so it can reach /run/segment/http.sock; the app only admits rhuang.
+        segment = {
+          type = "local";
+          command = [ (lib.getExe' config.services.segment.package "segment-mcp") ];
+          environment = {
+            SEGMENT_MCP_USER = config.services.segment.allowedUser;
+          };
+        };
       };
     }
     // lib.optionalAttrs config.services.kiro-gateway.enable {
