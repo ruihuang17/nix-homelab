@@ -490,10 +490,8 @@ in
     # its cgroup, so a restart would kill an in-flight rebuild mid-activation
     # and drop the session that started it. Changes to this unit therefore
     # need an explicit `systemctl restart opencode`.
-    unitConfig = {
-      X-StopIfChanged = false;
-      X-RestartIfChanged = false;
-    };
+    stopIfChanged = false;
+    restartIfChanged = false;
 
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
