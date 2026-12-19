@@ -463,8 +463,7 @@ in
   };
   users.users.rhuang.extraGroups = [ "opencode-workspace" ];
 
-  # Host administration is explicit in the agent's shells (e.g. sudo
-  # oc-rebuild). The account can still exercise full root authority.
+  # The agent uses sudo for host administration and can exercise full root authority.
   security.sudo.extraRules = [
     {
       users = [ "opencode" ];
@@ -576,7 +575,7 @@ in
       # The flake only sees git-tracked files, so stage the new secret.
       git -C /etc/nixos add "$target"
       echo "wrote and staged $target"
-      echo "apply it with: sudo oc-rebuild"
+      echo "apply it with: sudo nixos-rebuild switch --flake /etc/nixos#satsuma"
     '')
 
     # Recreate the runtime Matrix credentials after `matrix-mcp auth logout`
@@ -610,29 +609,6 @@ in
         --device-name "matrix-mcp (OpenCode)" \
         --config "$config"
       run_as_opencode ${pkgs.coreutils}/bin/chmod 0600 "$config"
-    '')
-
-    # Detached switch. systemd-run puts the rebuild in its own cgroup
-    # (system.slice/<unit>), so it survives this service being restarted and
-    # is never killed halfway through activation. Use it from inside an agent
-    # session, or when the rebuild may restart opencode itself.
-    (pkgs.writeShellScriptBin "oc-rebuild" ''
-      set -euo pipefail
-      if [ "$(id -u)" -ne 0 ]; then
-        echo "run as root: sudo oc-rebuild [extra nixos-rebuild args]" >&2
-        exit 1
-      fi
-      unit="oc-rebuild-$(date +%Y%m%d-%H%M%S)"
-      # Transient units inherit systemd's own minimal PATH, not the caller's,
-      # so nix/git/nixos-rebuild must be put on it explicitly.
-      /run/current-system/sw/bin/systemd-run --unit="$unit" --collect --no-block \
-        --property=Type=oneshot \
-        --property=WorkingDirectory=/etc/nixos \
-        --setenv=PATH=/run/current-system/sw/bin:/run/wrappers/bin \
-        --setenv=HOME=/root \
-        /run/current-system/sw/bin/nixos-rebuild switch --flake /etc/nixos#satsuma "$@"
-      echo "rebuild queued as $unit.service"
-      echo "follow with: journalctl -u $unit -f"
     '')
 
     (pkgs.writeShellScriptBin "opencode-pair" ''

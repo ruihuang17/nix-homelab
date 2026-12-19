@@ -55,8 +55,8 @@ on loopback. The wildcard ACME certificate already covers
 | Secrets | agenix `opencode-password.age` | No plaintext password in the Nix store or the repo. |
 | Sandbox | none | The service needs to be able to elevate through the NixOS sudo wrapper. |
 
-For host changes, use `sudo oc-rebuild` from OpenCode. It runs the switch in a
-detached unit. Use `sudo -H git -C /etc/nixos …` for administration of the
+For host changes, use `sudo nixos-rebuild switch --flake /etc/nixos#satsuma`
+from OpenCode. Use `sudo -H git -C /etc/nixos …` for administration of the
 deployment checkout with root's Git credentials. Use a standalone checkout in
 `/srv/opencode/workspace` for Git operations as `opencode`; root's SSH and GitHub
 CLI credentials are no longer linked into the service home.
@@ -216,7 +216,7 @@ not writable until an ACL/group is added.
 | Restart | `sudo systemctl restart opencode` |
 | Change password | re-encrypt the agenix file, `nixos-rebuild switch`, restart |
 | Upgrade | normal `nixos-rebuild switch` / auto-upgrade at 04:00 — the unit is restart-invariant, see below |
-| Rebuild from inside a session | `sudo oc-rebuild` (detached in its own cgroup) |
+| Rebuild from inside a session | `sudo nixos-rebuild switch --flake /etc/nixos#satsuma` |
 | Apply changes to this unit | `sudo systemctl restart opencode` (deliberately kills the session) |
 | Pair a new client | `sudo opencode-pair` |
 | Backups | automatic: `/var/lib/opencode` is under restic's `/var` path |
@@ -224,45 +224,14 @@ not writable until an ACL/group is added.
 
 ### 6a. Rebuilding without killing the session
 
-`nixos-rebuild switch` used to restart `opencode.service` whenever the unit
-text changed (which is most rebuilds, since `ExecStart` and the old `path`
-embedded per-generation store paths). Because agent shells live in the
-service's cgroup, a restart killed the switch mid-activation and took the
-session with it.
+Use `sudo nixos-rebuild switch --flake /etc/nixos#satsuma` directly. The
+service's `restartIfChanged = false` and `stopIfChanged = false` keep the
+running process through an ordinary switch. The service's `PATH` points into
+`/run/current-system` so agent shells pick up the new system tools.
 
-Two changes remove that hazard for normal rebuilds:
-
-1. **Restart-invariant unit.** `unitConfig.X-StopIfChanged = false` and
-   `X-RestartIfChanged = false` tell `switch-to-configuration` to leave the
-   running process alone even when the unit file changes, and the unit's
-   `PATH` now points at `/run/current-system/sw/bin` instead of store paths,
-   so agent shells follow the new generation without a restart.
-   Verified: a rebuild that changed both `Description` and the unit `.drv`
-   kept the same `MainPID`.
-
-   Trade-off: edits to `hosts/satsuma/ai/opencode.nix` no longer take effect on their
-   own. Apply them with `sudo systemctl restart opencode`, knowing that this
-   does end the session.
-
-2. **`oc-rebuild`** for anything that must restart the service, or for
-   rebuilds started from inside a session:
-
-   ```sh
-   sudo oc-rebuild          # queues nixos-rebuild switch in its own unit
-   journalctl -u oc-rebuild-<timestamp> -f
-   ```
-
-   It uses `systemd-run`, so the rebuild lives in
-   `system.slice/oc-rebuild-*.service` rather than the agent's cgroup and
-   cannot be killed by an opencode restart. Transient units inherit systemd's
-   minimal `PATH`, so the helper passes `PATH` and `HOME` explicitly.
-
-What does **not** work: `nohup`, `setsid`, `&`, or `disown`. systemd kills the
-whole cgroup, not just the shell process, so the rebuild still dies with the
-unit.
-
-Sessions are not lost either way — they live in the database and survive
-restarts and reboots. Only an in-flight turn is aborted.
+Changes to the OpenCode binary or systemd service settings need a separate
+`sudo systemctl restart opencode` after the switch. Run that from SSH when
+ready to interrupt any in-flight turn. Saved sessions survive restarts.
 
 ### 7. Rollback
 
@@ -285,11 +254,9 @@ restarts and reboots. Only an in-flight turn is aborted.
    safety net: the previous system is always one
    `nixos-rebuild --rollback switch` (or a boot-menu entry) away. Keep
    `/etc/nixos` committed so the config is recoverable.
-3. **Self-rebuild interrupts the session — mitigated.** Resolved for normal
-   rebuilds by the restart-invariant unit, and by `oc-rebuild` for the rest.
-   See [6a](#6a-rebuilding-without-killing-the-session). Remaining edge cases:
-   a reboot (obviously), and deliberately restarting the unit to apply its own
-   config changes.
+3. **OpenCode restarts interrupt active turns.** Normal NixOS switches leave
+   the process running; a reboot or an explicit service restart still
+   interrupts it. See [6a](#6a-rebuilding-without-killing-the-session).
 4. **DNS name.** Resolved: the CNAME to `satsuma` exists in Technitium.
    Keep it when editing the `local.estrogenuinely.ca` zone; the wildcard cert
    covers the name.
@@ -568,7 +535,7 @@ Credentials live in agenix, not in Nix or the world-readable config:
    The helper prompts without echo, writes
    `hosts/satsuma/secrets/email-mcp-pass.age` (no trailing newline), and `git add`s
    it, because the flake ignores untracked files.
-3. Rebuild: `sudo oc-rebuild`.
+3. Rebuild: `sudo nixos-rebuild switch --flake /etc/nixos#satsuma`.
 
 `emailEnabled = builtins.pathExists ../secrets/email-mcp-pass.age` in
 `hosts/satsuma/ai/opencode.nix` means the server is simply absent from
@@ -622,7 +589,7 @@ to reseed:
 ```bash
 sudo systemctl stop email-mcp-oauth
 sudo rm /var/lib/email-mcp-oauth/refresh-token
-sudo oc-rebuild
+sudo nixos-rebuild switch --flake /etc/nixos#satsuma
 ```
 
 ### Thunderbird on pomelo
