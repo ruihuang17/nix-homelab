@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  pkgs,
   ...
 }:
 # Segment budgeting app (github:ruihuang17/segment), behind Kanidm through
@@ -22,6 +23,42 @@ in
   imports = [ inputs.segment.nixosModules.default ];
 
   config = lib.mkIf secretsReady {
+    systemd.services.segment-rogers = {
+      description = "Import Rogers Bank alerts from Hotmail";
+      after = [ "segment.service" "email-mcp-oauth-hotmail.service" ];
+      requires = [ "segment.service" "email-mcp-oauth-hotmail.service" ];
+      startLimitIntervalSec = 600;
+      startLimitBurst = 3;
+      environment = {
+        ROGERS_MAIL_USER = "rui.huang17@hotmail.com";
+        ROGERS_MASK = "5947";
+        PGUSER = "segment";
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        Restart = "on-failure";
+        RestartSec = "60s";
+        User = "segment";
+        Group = "segment";
+        NoNewPrivileges = true;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        PrivateTmp = true;
+        TimeoutStartSec = "4min";
+      };
+      script = let package = config.services.segment.package; in ''
+        set -o pipefail
+        ${pkgs.python3}/bin/python3 ${package}/lib/segment/rogers.py | ${package}/bin/segment-rogers
+      '';
+    };
+    systemd.timers.segment-rogers = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "*-*-* *:00/15:00";
+        Persistent = true;
+      };
+    };
+
     age.secrets.segment-plaid-env = {
       file = ../secrets/segment-plaid-env.age;
       owner = "segment";
