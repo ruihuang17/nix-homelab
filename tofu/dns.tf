@@ -51,16 +51,9 @@ locals {
     "estrogenuinely.ca/_submissions._tcp/SRV"                             = { srv = { port = 465 } }
     "estrogenuinely.ca/_submission._tcp/SRV"                              = { srv = { port = 587 } }
 
-    # ruihuang.io: website on satsuma, mail on Proton
-    "ruihuang.io/www/CNAME"                    = { content = "ruihuang.io" }
-    "ruihuang.io/@/MX/1"                       = { content = "mail.protonmail.ch", priority = 10 }
-    "ruihuang.io/@/MX/2"                       = { content = "mailsec.protonmail.ch", priority = 20 }
-    "ruihuang.io/@/TXT/spf"                    = { content = "\"v=spf1 include:_spf.protonmail.ch ~all\"" }
-    "ruihuang.io/@/TXT/proton-verification"    = { content = "\"protonmail-verification=4885e11cb801671d0f57c45dda994100ea467ac0\"" }
-    "ruihuang.io/_dmarc/TXT"                   = { content = "\"v=DMARC1; p=quarantine\"" }
-    "ruihuang.io/protonmail._domainkey/CNAME"  = { content = "protonmail.domainkey.d4bj3nikkby4v63tkduilvg2zkmbwhlg7qxzejx6xba4ym7drmuvq.domains.proton.ch" }
-    "ruihuang.io/protonmail2._domainkey/CNAME" = { content = "protonmail2.domainkey.d4bj3nikkby4v63tkduilvg2zkmbwhlg7qxzejx6xba4ym7drmuvq.domains.proton.ch" }
-    "ruihuang.io/protonmail3._domainkey/CNAME" = { content = "protonmail3.domainkey.d4bj3nikkby4v63tkduilvg2zkmbwhlg7qxzejx6xba4ym7drmuvq.domains.proton.ch" }
+    # ruihuang.io: mail DNS managed by Cloudflare Email Routing
+    "ruihuang.io/www/CNAME"  = { content = "ruihuang.io" }
+    "ruihuang.io/_dmarc/TXT" = { content = "\"v=DMARC1; p=quarantine\"" }
   }
 
   dns_records_parsed = {

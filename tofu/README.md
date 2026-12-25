@@ -9,6 +9,7 @@ directory creates the cloud resources they depend on.
 | `storage.tf` | Buckets `satsuma-backup` and `satsuma-tofu-state`, each with its own S3 user, credential and bucket-scoped policy |
 | `vps.tf` | Reads the existing mail VPS (data source only) |
 | `dns.tf` | Cloudflare DNS records for `estrogenuinely.ca` and `ruihuang.io` (all DNS-only) |
+| `email-routing.tf` | Cloudflare catch-all for `ruihuang.io` and its Hotmail destination |
 | `ses.tf` | AWS SES identity `estrogenuinely.ca` (us-east-2), its MAIL FROM and configuration set, and the `mail.estrogenuinely.ca` SMTP user for bergamot |
 | `outputs.tf` | Sensitive credentials for agenix: S3 `KEY=value` blocks (`restic_s3_env.age` format) and the SES SMTP user/password |
 | `encryption.tf` | Client-side AES-GCM encryption of state and plans (PBKDF2 passphrase) |
@@ -73,6 +74,16 @@ The home WAN records (`estrogenuinely.ca` A/AAAA, `ruihuang.io` A) are in
 (`hosts/satsuma/core/ddns.nix`) updates their address, and tofu ignores changes to
 `content`, so an IP change does not show up as drift. Tofu still manages the
 name, TTL and proxy setting.
+
+#### ruihuang.io mail
+
+`email-routing.tf` forwards all addresses to the verified Hotmail destination.
+Cloudflare Email Routing manages the MX, SPF and DKIM records. Keep these out
+of `dns.tf`, which still manages DMARC. Verify a replacement destination before
+changing the catch-all. Forwarding does not provide outbound SMTP.
+
+The token also needs Account → Email Routing Addresses → Edit and, for
+`ruihuang.io`, Zone → Email Routing Rules → Edit and Zone → Zone Settings → Edit.
 
 ### AWS
 

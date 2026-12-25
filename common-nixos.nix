@@ -106,7 +106,7 @@ in
     config = {
       user = {
         name = "Rui Huang";
-        email = "rui@ruihuang.io";
+        email = "rui.huang17@hotmail.com";
       };
       # /etc/nixos is root-owned but used by rhuang and the OpenCode agent.
       safe.directory = "/etc/nixos";
