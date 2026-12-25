@@ -12,9 +12,11 @@ let
     src = ./shared_secret_auth_legacy.py;
     dontUnpack = true;
     doCheck = false;
+    # This standalone Synapse module has no distribution metadata.
+    dontCheckPythonMetadata = true;
+    pythonImportsCheck = [ "shared_secret_auth_legacy" ];
     installPhase = ''
-      mkdir -p $out/lib/python3.14/site-packages
-      cp ${./shared_secret_auth_legacy.py} $out/lib/python3.14/site-packages/shared_secret_auth_legacy.py
+      install -Dm644 "$src" "$out/${pkgs.python3.sitePackages}/shared_secret_auth_legacy.py"
     '';
   };
 in

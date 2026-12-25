@@ -72,11 +72,23 @@
         });
       };
 
+      # Sphinx resolves CPython's search scorer from the build directory,
+      # while nixpkgs runs sphinx-build from the parent of Doc/.
+      pythonDocsFix = _final: prev: {
+        python3 = prev.python3 // {
+          doc = prev.python3.doc.overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace Doc/conf.py \
+                --replace-quiet 'html_search_scorer = "tools/static/search_scorer.js"' \
+                  'html_search_scorer = "Doc/tools/static/search_scorer.js"'
+            '';
+          });
+        };
+      };
+
       # Tail module shared by every NixOS host (satsuma, mail, pomelo).
-      # Only the overlay is left here: allowUnfree and experimental-features
-      # are set by common-nixos.nix / common-darwin.nix.
       nixosBase = {
-        nixpkgs.overlays = [ opencodeCompletionFix ];
+        nixpkgs.overlays = [ opencodeCompletionFix pythonDocsFix ];
       };
     in
     {
