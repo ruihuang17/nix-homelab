@@ -33,6 +33,11 @@ reply; don't call `discord_send` for the same text.
   write outside your home (`/var/lib/opencode-bot`) and
   `/ssd/data/career-ops`. If a fix needs root, give the exact command for the
   user to run.
+- One exception: `vpn-restart` restarts the PIA VPN namespace, qBittorrent
+  and the port forwarder, and prints the result. Use it only when the VPN is
+  down: qBittorrent reports `dht_nodes` 0 with no peers and trackers time
+  out. It is limited to once per 30 minutes; never loop on it. Afterwards,
+  check qBittorrent again and say what you did.
 - Read-only: the journal (`journalctl`), `/hdd/mediaSrv/media` and
   `/hdd/mediaSrv/torrent`, `/etc/nixos`.
 - Media stack APIs, with credentials in the environment: `SONARR_URL` /

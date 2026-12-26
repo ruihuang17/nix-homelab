@@ -23,12 +23,36 @@ let
     text = builtins.readFile ./opencode-bot/discord-send.sh;
   };
 
+  # Ask root to restart the VPN stack (opencode-bot-vpn-restart below) and
+  # wait for the result.
+  vpn-restart = pkgs.writeShellApplication {
+    name = "vpn-restart";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      result=${home}/state/vpn-restart.result
+      before=$(stat -c %Y "$result" 2>/dev/null || echo 0)
+      : > ${vpnRequest}
+      for _ in $(seq 1 150); do
+        sleep 5
+        now=$(stat -c %Y "$result" 2>/dev/null || echo 0)
+        if [ "$now" != "$before" ]; then
+          cat "$result"
+          grep -q ' ok: ' "$result"
+          exit
+        fi
+      done
+      echo "no result after 12.5 minutes; check pia-vpn and qbittorrent" >&2
+      exit 1
+    '';
+  };
+
   user = "opencode-bot";
   home = "/var/lib/opencode-bot";
   workspace = "${home}/workspace";
   port = 4110;
   mcpPort = 4111;
   host = "opencode-bot.local.estrogenuinely.ca";
+  vpnRequest = "${home}/state/vpn-restart.request";
 
   discord = {
     guild = "1350420778801168425";
@@ -279,6 +303,67 @@ in
     '';
   };
 
+  # The one root action the bot may trigger: restart the PIA VPN namespace and
+  # what runs in it, for when the tunnel is "active" but dead (qBittorrent at
+  # 0 DHT nodes; pia-stack-watchdog only starts units that are down). The bot
+  # touches the request file; root restarts the stack and writes the result.
+  # The sandbox stays intact, and the request carries no arguments.
+  systemd.paths.opencode-bot-vpn-restart = {
+    description = "Watch for opencode-bot VPN restart requests";
+    wantedBy = [ "paths.target" ];
+    pathConfig = {
+      PathExists = vpnRequest;
+      # Back-to-back requests while a restart is running coalesce into one.
+      TriggerLimitIntervalSec = "10min";
+      TriggerLimitBurst = 3;
+    };
+  };
+
+  systemd.services.opencode-bot-vpn-restart = {
+    description = "Restart the PIA VPN stack on behalf of opencode-bot";
+    unitConfig.RequiresMountsFor = [ home ];
+    serviceConfig = {
+      Type = "oneshot";
+      TimeoutStartSec = "12min";
+    };
+    path = with pkgs; [
+      coreutils
+      systemd
+    ];
+    script = ''
+      set -u
+      result=${home}/state/vpn-restart.result
+      # Consume the request first so the path unit does not re-fire, and
+      # refuse anything that is not a plain file the bot made.
+      if [ -L ${vpnRequest} ] || [ ! -f ${vpnRequest} ]; then
+        rm -f ${vpnRequest}
+        exit 0
+      fi
+      rm -f ${vpnRequest}
+
+      # At most one restart per 30 minutes, whatever the bot asks.
+      stamp=/run/opencode-bot-vpn-restart.last
+      now=$(date +%s)
+      if [ -f "$stamp" ] && [ $((now - $(cat "$stamp"))) -lt 1800 ]; then
+        echo "$(date -Is) refused: last restart was less than 30 minutes ago" > "$result.tmp"
+      else
+        echo "$now" > "$stamp"
+        # pia-vpn's stop tears down the namespace qBittorrent lives in, so
+        # restart in dependency order. pia-wg-config re-runs via Requires=.
+        if systemctl restart pia-vpn.service \
+          && systemctl restart qbittorrent.service \
+          && systemctl restart pia-port-forwarder.service; then
+          echo "$(date -Is) ok: restarted pia-vpn, qbittorrent, pia-port-forwarder" > "$result.tmp"
+        else
+          echo "$(date -Is) failed: $(systemctl is-active pia-vpn qbittorrent pia-port-forwarder | tr '\n' ' ')" > "$result.tmp"
+        fi
+      fi
+      chown ${user}:${user} "$result.tmp"
+      chmod 0640 "$result.tmp"
+      mv -f "$result.tmp" "$result"
+    '';
+  };
+
   systemd.services.opencode-bot = {
     description = "OpenCode server for automation and Discord (unprivileged)";
     wantedBy = [ "multi-user.target" ];
@@ -301,7 +386,11 @@ in
     # unit, so a switch may restart it to pick up config changes.
     restartTriggers = [ config.environment.etc."opencode-instances/${user}/opencode.json".source ];
 
-    path = [ discord-send ] ++ (with pkgs; [
+    path = [
+      discord-send
+      vpn-restart
+    ]
+    ++ (with pkgs; [
       bash
       coreutils
       findutils
