@@ -1,5 +1,12 @@
 # Hermes Agent
 
+> **Being retired (2026-12-26).** Discord and the scheduled jobs moved to
+> [[OpenCode Bot]]. Hermes's Discord platform is off and its bot token now
+> belongs to the bridge; all five cron jobs are paused
+> (`hermes cron resume <id>` undoes that). `hermes-agent` and
+> `hermes-backend` still run until the module is removed. The notes below
+> describe the setup as it was.
+
 Set up 2026-10-23. Hermes is a self-hosted AI agent. It runs as a **messaging
 gateway** plus a **web dashboard** on satsuma, and the dashboard logs in through
 Kanidm OIDC. See [[Setup Overview]] for the host table and [[IP Address]] for

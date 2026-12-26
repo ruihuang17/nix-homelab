@@ -233,6 +233,24 @@ Changes to the OpenCode binary or systemd service settings need a separate
 `sudo systemctl restart opencode` after the switch. Run that from SSH when
 ready to interrupt any in-flight turn. Saved sessions survive restarts.
 
+### 6b. Config layout and web UI (2026-12-26)
+
+Two OpenCode instances run on satsuma: this one and the unprivileged
+[[OpenCode Bot]]. `/etc/opencode/opencode.json` is machine-wide and overrides
+user and project config, so it now holds only what both share: the Kiro
+provider. Each instance's MCP servers live in its service user's
+`~/.config/opencode/opencode.json`, a tmpfiles symlink to
+`/etc/opencode-instances/<user>/opencode.json`. OpenCode merges that file with
+the hand-edited `opencode.jsonc` next to it. The server definitions themselves
+are in `hosts/satsuma/ai/opencode-mcp.nix`. Later sections that mention MCP
+servers in `/etc/opencode/opencode.json` describe the earlier layout.
+
+nixpkgs builds `opencode` with `--skip-web-ui`, so from 2.6 on `opencode serve`
+returns 404 for the web UI. `pkgs/opencode-web` extracts the UI from the
+official release binary of the same version, and the unit sets
+`OPENCODE_WEB_DIR` to it. When nixpkgs bumps opencode, the build stops with a
+message asking for the new release's hash in `pkgs/opencode-web/default.nix`.
+
 ### 7. Rollback
 
 - Stop/disable: `systemctl disable --now opencode`.
