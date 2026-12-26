@@ -15,7 +15,6 @@
     ./modules/peripherals.nix
     ./modules/system-services.nix
     ./modules/programs.nix
-    ./modules/packages.nix
     ./modules/thunderbird.nix
   ];
 

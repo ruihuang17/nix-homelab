@@ -2,7 +2,7 @@
 
 `rbw` is the command-line client for our Vaultwarden
 (`https://vaultwarden.estrogenuinely.ca`). It is installed on `pomelo`
-(`hosts/pomelo/modules/packages.nix`, with `pinentry-qt`) and `satsuma`
+(`hosts/pomelo/modules/programs.nix`, with `pinentry-qt`) and `satsuma`
 (`hosts/satsuma/configuration.nix`, with `pinentry-curses`). It replaced the Bitwarden
 MCP and the `bw` CLI; see [OpenCode](OpenCode.md).
 
