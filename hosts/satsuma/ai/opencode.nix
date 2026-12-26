@@ -242,7 +242,7 @@ in
         # UWaterloo's tenant blocks Microsoft Graph apps, but the university's
         # Thunderbird setup uses IMAP + OAuth2 with Thunderbird's public client.
         # A second email-mcp instance reuses that flow.
-        uw = {
+        mail_uwaterloo = {
           type = "local";
           command = [ "${email-mcp}/bin/email-mcp" "stdio" ];
           environment = {
@@ -258,7 +258,7 @@ in
           url = "https://seats.aero/mcp";
         };
       } // lib.optionalAttrs emailEnabled {
-        email = {
+        mail_estrogenuinely = {
           type = "local";
           command = [ "${email-mcp}/bin/email-mcp" "stdio" ];
           environment = {
@@ -286,9 +286,9 @@ in
           };
         };
 
-        # Personal Hotmail mailbox: same IMAP + OAuth2 flow as `uw`, against
+        # Personal Hotmail mailbox: same IMAP + OAuth2 flow as `mail_uwaterloo`, against
         # the consumers tenant.
-        hotmail = {
+        mail_hotmail = {
           type = "local";
           command = [ "${email-mcp}/bin/email-mcp" "stdio" ];
           environment = {
