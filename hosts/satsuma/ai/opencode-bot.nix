@@ -35,7 +35,8 @@ let
     sendChannels = [ "1566488785955594340" ];
   };
 
-  emailEnabled = config.age.secrets ? email-mcp-pass;
+  emailSecret = ../secrets/email-mcp-pass.age;
+  emailEnabled = builtins.pathExists emailSecret;
 
   # The bridge needs a Discord bot token. Until the secret exists the
   # instance runs without it (web UI and automations only).
@@ -135,7 +136,7 @@ in
   # instance's copy keeps its group (a running service only gains new
   # supplementary groups on restart).
   age.secrets.email-mcp-pass-bot = lib.mkIf emailEnabled {
-    file = config.age.secrets.email-mcp-pass.file;
+    file = emailSecret;
     mode = "0440";
     owner = "root";
     group = user;
