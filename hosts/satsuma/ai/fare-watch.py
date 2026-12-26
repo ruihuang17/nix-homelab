@@ -11,19 +11,20 @@ connection in economy); those are flagged. Itineraries connecting in the US
 are excluded. 4 searches per run.
 
 Prints one JSON object and, when a tracked price moves by DROP_ABS or
-DROP_PCT, posts to the homelab-alerts Matrix room and to a Discord DM from
-the Hermes bot. History is kept in STATE.
+DROP_PCT, posts a Discord DM through the opencode-bot bridge (`discord-send`).
+Runs as opencode-bot automations; history is kept in STATE.
 """
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-KEY_FILE = "/run/agenix/serpapi-key"
-STATE = "/var/lib/opencode/fare-watch/state.json"
+KEY_FILE = os.environ.get("SERPAPI_KEY_FILE", "/run/agenix/serpapi-key-bot")
+STATE = os.environ.get("FARE_WATCH_STATE", "/var/lib/opencode-bot/state/fare-watch.json")
 DROP_ABS = 75
 DROP_PCT = 0.05
 
@@ -37,11 +38,7 @@ US_AIRPORTS = set(
 RETURN_DATE = "2027-05-24"
 CABINS = {"economy": "1", "business": "3"}
 
-# homelab-alerts room; the alertbot user is already a member.
-MATRIX_ROOM = "!k9Y9GnXSOfor4J0h6PqDJWBfSyCw889EYbcbbXyUAVs"
-MATRIX_TOKEN_FILE = "/run/agenix/matrix_alertbot_token"
-# Hermes ("Hermit") bot DM with takekoi.
-DISCORD_TOKEN_FILE = "/run/agenix/hermes-discord"
+# Bot DM with takekoi.
 DISCORD_DM_CHANNEL = "1566488785955594340"
 
 
@@ -87,30 +84,6 @@ def options(d):
     return sorted(out, key=lambda o: o["price"])
 
 
-def read_env(path, name):
-    try:
-        for line in open(path):
-            if line.startswith(name + "="):
-                return line.split("=", 1)[1].strip()
-    except OSError:
-        pass
-    return None
-
-
-def post(url, auth, payload, method="POST"):
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode(),
-        method=method,
-        headers={
-            "Authorization": auth,
-            "Content-Type": "application/json",
-            "User-Agent": "DiscordBot (https://estrogenuinely.ca, 1.0)",
-        },
-    )
-    urllib.request.urlopen(req, timeout=15).read()
-
-
 def notify(report):
     lines = [f"✈️ Japan trip fare watch: {report['cabin']} round trip, back May 24, up to 1 stop"]
     for c in report["changes"]:
@@ -121,23 +94,10 @@ def notify(report):
     for e in report["errors"]:
         lines.append(f"⚠️ {e}")
     text = "\n".join(lines)
-
-    mtok = read_env(MATRIX_TOKEN_FILE, "MATRIX_ACCESS_TOKEN")
-    if mtok:
-        txn = f"farewatch-{int(time.time() * 1000)}"
-        url = f"http://127.0.0.1:8008/_matrix/client/v3/rooms/{urllib.parse.quote(MATRIX_ROOM)}/send/m.room.message/{txn}"
-        try:
-            post(url, f"Bearer {mtok}", {"msgtype": "m.text", "body": text}, method="PUT")
-        except urllib.error.URLError as e:
-            print(f"matrix notify failed: {e}", file=sys.stderr)
-
-    dtok = read_env(DISCORD_TOKEN_FILE, "DISCORD_BOT_TOKEN")
-    if dtok:
-        url = f"https://discord.com/api/v10/channels/{DISCORD_DM_CHANNEL}/messages"
-        try:
-            post(url, f"Bot {dtok}", {"content": text[:1900]})
-        except urllib.error.URLError as e:
-            print(f"discord notify failed: {e}", file=sys.stderr)
+    try:
+        subprocess.run(["discord-send", DISCORD_DM_CHANNEL], input=text, text=True, check=True, timeout=90)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"discord notify failed: {e}", file=sys.stderr)
 
 
 # Booked 2026-12-16, ref CESQJS: Comfort, AC109+AC23 YYZ-YVR-KIX May 14,

@@ -182,6 +182,14 @@ in
   # The bot's own decrypted copy of the Stalwart MCP password, so the admin
   # instance's copy keeps its group (a running service only gains new
   # supplementary groups on restart).
+  # SerpApi key for the Japan fare watch (fare-watch.py).
+  age.secrets.serpapi-key-bot = lib.mkIf (builtins.pathExists ../secrets/serpapi-key.age) {
+    file = ../secrets/serpapi-key.age;
+    mode = "0440";
+    owner = "root";
+    group = user;
+  };
+
   age.secrets.email-mcp-pass-bot = lib.mkIf emailEnabled {
     file = emailSecret;
     mode = "0440";
