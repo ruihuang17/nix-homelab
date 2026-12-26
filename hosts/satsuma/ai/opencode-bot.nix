@@ -43,6 +43,26 @@ let
   discordSecret = ../secrets/opencode-bot-discord.age;
   discordEnabled = builtins.pathExists discordSecret;
 
+  # Nobody is around to answer a prompt, so nothing asks. The service
+  # sandbox and the unprivileged user are the real boundary.
+  botPermissions = [
+    {
+      action = "*";
+      resource = "*";
+      effect = "allow";
+    }
+    {
+      action = "question";
+      resource = "*";
+      effect = "deny";
+    }
+    {
+      action = "browser";
+      resource = "*";
+      effect = "deny";
+    }
+  ];
+
   instanceConfig = {
     "$schema" = "https://opencode.ai/config.json";
     model = "kiro/claude-sonnet-5.5";
@@ -55,25 +75,16 @@ let
     agents.bot = {
       description = "Unattended agent for Discord and scheduled jobs";
       mode = "primary";
-      # Nobody is around to answer a prompt, so nothing asks. The service
-      # sandbox and the unprivileged user are the real boundary.
-      permissions = [
-        {
-          action = "*";
-          resource = "*";
-          effect = "allow";
-        }
-        {
-          action = "question";
-          resource = "*";
-          effect = "deny";
-        }
-        {
-          action = "browser";
-          resource = "*";
-          effect = "deny";
-        }
-      ];
+      permissions = botPermissions;
+    };
+
+    # Scheduled jobs run as fresh children of this agent, started by code
+    # automations owned by the scheduler session, so runs don't share context.
+    agents.cron = {
+      description = "Runs one scheduled job from a fresh context";
+      mode = "subagent";
+      hidden = true;
+      permissions = botPermissions;
     };
 
     mcp.servers = {
