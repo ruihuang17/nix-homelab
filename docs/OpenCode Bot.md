@@ -75,6 +75,17 @@ sudo systemctl restart discord-bridge
   copy, `/run/agenix/email-mcp-pass-bot`.
 - **Model:** `kiro/claude-sonnet-5.5` (small model `claude-haiku-5.5`).
 
+- **One root action:** `vpn-restart` restarts `pia-vpn`, `qbittorrent` and
+  `pia-port-forwarder` in that order, for when the tunnel is up as far as
+  systemd knows but carries no traffic (`pia-stack-watchdog` only starts
+  units that are down). The bot touches `~/state/vpn-restart.request`;
+  `opencode-bot-vpn-restart.path` runs the root oneshot of the same name,
+  which deletes the request, refuses symlinks and anything within 30 minutes
+  of the last restart, and writes `~/state/vpn-restart.result`. The request
+  carries no arguments, so the bot cannot pick units or commands. The bot's
+  sandbox and lack of sudo are unchanged. History:
+  `journalctl -u opencode-bot-vpn-restart`.
+
 Anyone on the Discord allowlist, and anyone with the bot's web UI password,
 can do everything above. Treat both like shell access to those paths and APIs.
 
@@ -89,7 +100,7 @@ session. Deleting that session deletes the jobs.
 | --- | --- | --- | --- |
 | `homelab-cve-watch` | `15 8 * * *` | shell: `~/scripts/homelab-cve-watch.py` | `#hermes` thread `1574276004170698884`; silent when empty |
 | `career-ops-weekly-scan` | `0 8 * * 1` | shell: `~/scripts/career-ops-scan.sh` | nothing; `#hermes` on failure |
-| `media-server-health` | `0 9 * * 1,5` | agent | `#hermes` thread `1563366080548966404` |
+| `media-server-health` | `0 9 * * 1,5` | agent; may run `vpn-restart` once | `#hermes` thread `1563366080548966404` |
 | `career-ops-weekly-triage` | `0 10 * * 1` | agent | `#hermes` thread `1574462414894923989` |
 | `eb5-china-monthly` | `0 9 * * 3` | agent; the script lets only the 4th Wednesday through | DM to `454892601175441418` |
 
