@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   programs.steam.enable = true;
   programs.appimage = {
@@ -17,7 +17,7 @@
     mangohud
 
     # Creative
-    prusa-slicer
+    inputs.nixpkgs-prusa.legacyPackages.${pkgs.stdenv.hostPlatform.system}.prusa-slicer
     darktable
     alsa-scarlett-gui
     scarlett2 # CLI and 4th-gen firmware files

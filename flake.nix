@@ -1,6 +1,8 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    # Temporary: PrusaSlicer 2.9.8 fails to compile AABBTreeLines.hpp with Clang 23.
+    nixpkgs-prusa.url = "github:nixos/nixpkgs/082643466abda56ec087bdb1279e1e1777d9c5ca";
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
