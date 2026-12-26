@@ -91,8 +91,10 @@ export class OpenCode {
     const out: Message[] = [];
     let page: string | null | undefined;
     for (let i = 0; i < 10; i++) {
-      const q = new URLSearchParams({ order: "desc", limit: "50" });
+      // The cursor carries the order; the API rejects both together.
+      const q = new URLSearchParams({ limit: "50" });
       if (page) q.set("cursor", page);
+      else q.set("order", "desc");
       const res = await this.req<{ data: Message[]; cursor: { next?: string | null } }>(
         "GET",
         `/api/session/${session}/message?${q}`,
@@ -101,8 +103,9 @@ export class OpenCode {
         if (m.id === cursor) return out.reverse();
         out.push(m);
       }
+      // `next` is set even on a short last page, so stop on a short page too.
       page = res.cursor.next;
-      if (!page) break;
+      if (!page || res.data.length < 50) break;
     }
     return out.reverse();
   }
