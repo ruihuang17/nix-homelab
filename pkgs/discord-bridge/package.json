@@ -1,0 +1,13 @@
+{
+  "name": "discord-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Relays Discord threads and DMs to OpenCode sessions and exposes a discord_send MCP tool",
+  "dependencies": {
+    "discord.js": "14.29.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

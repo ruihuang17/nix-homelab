@@ -37,6 +37,9 @@ in
   "synapse_shared_secret_auth.age".publicKeys = common;
   "unifi-grove-password.age".publicKeys = common;
   "opencode-password.age".publicKeys = common;
+  "opencode-bot-password.age".publicKeys = common;
+  "opencode-bot-mcp-token.age".publicKeys = common;
+  "opencode-bot-discord.age".publicKeys = common;
   "email-mcp-pass.age".publicKeys = common;
   "email-mcp-hotmail-token.age".publicKeys = common;
   "email-mcp-uw-token.age".publicKeys = common;

@@ -11,8 +11,38 @@ let
   port = 4096;
   primaryHost = "opencode.local.estrogenuinely.ca";
 
-  matrix-mcp = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.matrix-mcp;
-  email-mcp = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.email-mcp;
+  mcp = import ./opencode-mcp.nix { inherit pkgs inputs; };
+  inherit (mcp) matrix-mcp email-mcp;
+
+  # MCP servers of this (admin) instance. /etc/opencode is machine-wide and
+  # overrides user config, so per-instance servers live in the service user's
+  # global config instead: ~/.config/opencode/opencode.json, next to the
+  # hand-edited opencode.jsonc (both are loaded and merged).
+  mcpServers = {
+    inherit (mcp) matrix mail_uwaterloo mail_hotmail;
+
+    # Award flight search. Remote Streamable HTTP server with OAuth (PKCE +
+    # DCR); sign in with the Pro account via `/mcps`. Tokens are stored by
+    # OpenCode, not in this file.
+    seats-aero = {
+      type = "remote";
+      url = "https://seats.aero/mcp";
+    };
+  }
+  // lib.optionalAttrs emailEnabled {
+    mail_estrogenuinely = mcp.mail_estrogenuinely config.age.secrets.email-mcp-pass.path;
+  }
+  // lib.optionalAttrs config.services.segment.enable {
+    # The service's supplementary group grants access to the local API
+    # socket; the app admits only the configured user.
+    segment = {
+      type = "local";
+      command = [ (lib.getExe' config.services.segment.package "segment-mcp") ];
+      environment = {
+        SEGMENT_MCP_USER = config.services.segment.allowedUser;
+      };
+    };
+  };
 
   # The self-hosted mailbox is only configured once its agenix secret exists.
   # Checking here keeps a fresh checkout (or a missing credential) buildable;
@@ -222,90 +252,14 @@ in
     group = "root";
   };
 
-  # Global OpenCode config (lower precedence than the user's
-  # ~/.config/opencode/opencode.jsonc). The Kiro provider is available to every
-  # project; the credential comes from the same agenix file as the gateway.
-  # matrix-mcp runs as a stdio server under the OpenCode service (HOME
-  # /var/lib/opencode), where its credentials and E2EE store live.
+  # Machine-wide OpenCode config, shared by every instance on this host. It
+  # has the highest precedence (user and project config cannot override it),
+  # so it holds only what every instance should share: the Kiro provider,
+  # whose credential comes from the same agenix file as the gateway. MCP
+  # servers are per instance, in each service user's ~/.config/opencode.
   environment.etc."opencode/opencode.json".text = builtins.toJSON (
     {
       "$schema" = "https://opencode.ai/config.json";
-      mcp.servers = {
-        matrix = {
-          type = "local";
-          command = [
-            "${matrix-mcp}/bin/matrix-mcp"
-            "serve"
-          ];
-        };
-
-        # UWaterloo's tenant blocks Microsoft Graph apps, but the university's
-        # Thunderbird setup uses IMAP + OAuth2 with Thunderbird's public client.
-        # A second email-mcp instance reuses that flow.
-        mail_uwaterloo = {
-          type = "local";
-          command = [ "${email-mcp}/bin/email-mcp" "stdio" ];
-          environment = {
-            XDG_CONFIG_HOME = "/etc/email-mcp-uw";
-          };
-        };
-
-        # Award flight search. Remote Streamable HTTP server with OAuth (PKCE +
-        # DCR); sign in with the Pro account via `/mcps`. Tokens are stored by
-        # OpenCode, not in this file.
-        seats-aero = {
-          type = "remote";
-          url = "https://seats.aero/mcp";
-        };
-      } // lib.optionalAttrs emailEnabled {
-        mail_estrogenuinely = {
-          type = "local";
-          command = [ "${email-mcp}/bin/email-mcp" "stdio" ];
-          environment = {
-            MCP_EMAIL_ACCOUNT_NAME = "estrogenuinely";
-            MCP_EMAIL_FULL_NAME = "Rui Huang";
-            MCP_EMAIL_ADDRESS = "rui@estrogenuinely.ca";
-            # Stalwart resolves IMAP/SMTP logins against the kanidm name, not
-            # the mail address (the homelab-svc service account behaves the
-            # same way). The address above is still the From/envelope sender.
-            MCP_EMAIL_USERNAME = "rhuang";
-            MCP_EMAIL_PASSWORD = "{file:${config.age.secrets.email-mcp-pass.path}}";
-
-            MCP_EMAIL_IMAP_HOST = "mail.estrogenuinely.ca";
-            MCP_EMAIL_IMAP_PORT = "993";
-            MCP_EMAIL_IMAP_TLS = "true";
-            MCP_EMAIL_IMAP_VERIFY_SSL = "true";
-
-            MCP_EMAIL_SMTP_HOST = "mail.estrogenuinely.ca";
-            MCP_EMAIL_SMTP_PORT = "587";
-            MCP_EMAIL_SMTP_TLS = "false";
-            MCP_EMAIL_SMTP_STARTTLS = "true";
-            MCP_EMAIL_SMTP_VERIFY_SSL = "true";
-            MCP_EMAIL_SEND_SAVE_TO_SENT = "true";
-            MCP_EMAIL_READ_ONLY = "false";
-          };
-        };
-
-        # Personal Hotmail mailbox: same IMAP + OAuth2 flow as `mail_uwaterloo`, against
-        # the consumers tenant.
-        mail_hotmail = {
-          type = "local";
-          command = [ "${email-mcp}/bin/email-mcp" "stdio" ];
-          environment = {
-            XDG_CONFIG_HOME = "/etc/email-mcp-hotmail";
-          };
-        };
-      } // lib.optionalAttrs config.services.segment.enable {
-        # The service's supplementary group grants access to the local API
-        # socket; the app admits only the configured user.
-        segment = {
-          type = "local";
-          command = [ (lib.getExe' config.services.segment.package "segment-mcp") ];
-          environment = {
-            SEGMENT_MCP_USER = config.services.segment.allowedUser;
-          };
-        };
-      };
     }
     // lib.optionalAttrs config.services.kiro-gateway.enable {
       providers.kiro = {
@@ -317,6 +271,14 @@ in
       };
     }
   );
+
+  # Per-instance config for this service user, linked into its home by
+  # tmpfiles below. OpenCode merges it with the hand-edited opencode.jsonc in
+  # the same directory.
+  environment.etc."opencode-instances/opencode/opencode.json".text = builtins.toJSON {
+    "$schema" = "https://opencode.ai/config.json";
+    mcp.servers = mcpServers;
+  };
 
   # The UWaterloo account is an IMAP/OAuth2 account. Thunderbird's public
   # client ID is a public client, but email-mcp insists on sending a
@@ -471,6 +433,7 @@ in
   systemd.tmpfiles.rules = [
     "d /srv/opencode 2770 root opencode-workspace -"
     "d /srv/opencode/workspace 2770 root opencode-workspace -"
+    "L+ /var/lib/opencode/.config/opencode/opencode.json - - - - /etc/opencode-instances/opencode/opencode.json"
   ];
 
   systemd.services.opencode = {

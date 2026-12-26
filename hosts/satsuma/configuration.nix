@@ -49,6 +49,7 @@
     ./ai/hermes.nix
     ./ai/kiro-gateway.nix
     ./ai/opencode.nix
+    ./ai/opencode-bot.nix
   ];
 
   # Kiro API proxy used by the OpenCode provider. Bound to all interfaces;
