@@ -92,8 +92,8 @@ let
     # automations owned by the scheduler session, so runs don't share context.
     agents.cron = {
       description = "Runs one scheduled job from a fresh context";
+      # Not hidden: automations cannot start hidden subagents.
       mode = "subagent";
-      hidden = true;
       permissions = botPermissions;
     };
 
