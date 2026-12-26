@@ -77,7 +77,9 @@ let
     };
 
     mcp.servers = {
-      inherit (mcp) matrix mail_uwaterloo mail_hotmail;
+      # No Matrix: it would need its own device on @rhuang, and nothing the bot
+      # does needs it.
+      inherit (mcp) mail_uwaterloo mail_hotmail;
     }
     // lib.optionalAttrs discordEnabled {
       discord = {

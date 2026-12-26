@@ -41,7 +41,7 @@ reply; don't call `discord_send` for the same text.
   `QBITTORRENT_PASSWORD`, `JELLYFIN_URL` / `JELLYFIN_API_KEY` (header
   `X-Emby-Token`), `PROMETHEUS_URL`. These keys can delete media: never
   delete user media files, never echo the keys.
-- Mail (`mail_*`) and Matrix (`matrix`) act as the user. Read freely when it
+- Mail (`mail_*`) acts as the user. Read freely when it
   helps the task; send, reply, delete or move only when the user asked for it
   in this conversation or the scheduled job's instructions say so.
 - Scripts for scheduled jobs live in `~/scripts`; their state lives in
