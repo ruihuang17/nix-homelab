@@ -13,6 +13,16 @@ let
   mcp = import ./opencode-mcp.nix { inherit pkgs inputs; };
   discord-bridge = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.discord-bridge;
 
+  # For scheduled scripts that post to Discord without a model.
+  discord-send = pkgs.writeShellApplication {
+    name = "discord-send";
+    runtimeInputs = with pkgs; [
+      curl
+      jq
+    ];
+    text = builtins.readFile ./opencode-bot/discord-send.sh;
+  };
+
   user = "opencode-bot";
   home = "/var/lib/opencode-bot";
   workspace = "${home}/workspace";
@@ -291,7 +301,7 @@ in
     # unit, so a switch may restart it to pick up config changes.
     restartTriggers = [ config.environment.etc."opencode-instances/${user}/opencode.json".source ];
 
-    path = with pkgs; [
+    path = [ discord-send ] ++ (with pkgs; [
       bash
       coreutils
       findutils
@@ -309,7 +319,7 @@ in
       util-linux
       systemd
       acl
-    ];
+    ]);
 
     environment = {
       HOME = home;
