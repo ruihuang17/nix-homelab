@@ -307,6 +307,7 @@ in
       OPENCODE_LOG_LEVEL = "info";
       OPENCODE_DISABLE_AUTOUPDATE = "1";
       OPENCODE_DISABLE_CLAUDE_CODE = "1";
+      OPENCODE_WEB_DIR = "${inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.opencode-web}";
 
       SONARR_URL = "http://127.0.0.1:8989";
       RADARR_URL = "http://127.0.0.1:7878";

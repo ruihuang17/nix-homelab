@@ -104,6 +104,7 @@
           inherit mindroom-nio;
           discord-bridge = pkgs.callPackage ./pkgs/discord-bridge { };
           email-mcp = pkgs.callPackage ./pkgs/email-mcp { };
+          opencode-web = pkgs.callPackage ./pkgs/opencode-web { };
           matrix-mcp = pkgs.callPackage ./pkgs/matrix-mcp { inherit mindroom-nio; };
         }
       );

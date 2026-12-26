@@ -13,6 +13,7 @@ let
 
   mcp = import ./opencode-mcp.nix { inherit pkgs inputs; };
   inherit (mcp) matrix-mcp email-mcp;
+  opencode-web = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.opencode-web;
 
   # MCP servers of this (admin) instance. /etc/opencode is machine-wide and
   # overrides user config, so per-instance servers live in the service user's
@@ -453,6 +454,8 @@ in
     environment = {
       HOME = "/var/lib/opencode";
       OPENCODE_LOG_LEVEL = "info";
+      # nixpkgs' opencode has no embedded web UI; see pkgs/opencode-web.
+      OPENCODE_WEB_DIR = "${opencode-web}";
       # Point at /run/current-system rather than the store paths of this
       # generation. The unit text then stays byte-identical across rebuilds,
       # and agent shells always see the *current* system profile
