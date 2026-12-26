@@ -87,7 +87,7 @@ let
       };
     }
     // lib.optionalAttrs emailEnabled {
-      mail_estrogenuinely = mcp.mail_estrogenuinely config.age.secrets.email-mcp-pass.path;
+      mail_estrogenuinely = mcp.mail_estrogenuinely config.age.secrets.email-mcp-pass-bot.path;
     };
   };
 
@@ -127,17 +127,19 @@ in
     inherit home;
     createHome = false;
     shell = pkgs.bashInteractive;
-    # Read-only journal; `opencode-mail` reads the Stalwart MCP password.
-    extraGroups = [
-      "systemd-journal"
-      "opencode-mail"
-    ];
+    # Read-only journal.
+    extraGroups = [ "systemd-journal" ];
   };
 
-  # The Stalwart password is read by both instances.
-  users.groups.opencode-mail = { };
-  users.users.opencode.extraGroups = [ "opencode-mail" ];
-  age.secrets.email-mcp-pass.group = lib.mkIf emailEnabled (lib.mkForce "opencode-mail");
+  # The bot's own decrypted copy of the Stalwart MCP password, so the admin
+  # instance's copy keeps its group (a running service only gains new
+  # supplementary groups on restart).
+  age.secrets.email-mcp-pass-bot = lib.mkIf emailEnabled {
+    file = config.age.secrets.email-mcp-pass.file;
+    mode = "0440";
+    owner = "root";
+    group = user;
+  };
 
   # OPENCODE_PASSWORD=..., for the server, the bridge and the web UI.
   age.secrets.opencode-bot-password = {
