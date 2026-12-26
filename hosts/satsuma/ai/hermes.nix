@@ -10,13 +10,6 @@ in
 {
   imports = [ inputs.hermes-agent.nixosModules.default ];
 
-  age.secrets.hermes-discord = {
-    file = ../secrets/hermes-discord.age;
-    mode = "0400";
-    owner = "hermes";
-    group = "hermes";
-  };
-
   age.secrets.jellyfin-api-key = {
     file = ../secrets/jellyfin-api-key.age;
     mode = "0400";
@@ -57,7 +50,10 @@ in
         memory_enabled = true;
         user_profile_enabled = true;
       };
-      platforms.discord.enabled = true;
+      # The Discord token moved to the opencode-bot bridge (opencode-bot.nix).
+      # Discord delivers every message to every connection using a token, so
+      # only one of them may hold it.
+      platforms.discord.enabled = false;
       display.platforms.discord.tool_progress = "off";
       discord = {
         require_mention = true;
@@ -83,9 +79,6 @@ in
       JELLYFIN_URL = "http://${homelab.ip "lime"}:8096";
       PROMETHEUS_URL = "http://127.0.0.1:9090";
     };
-    environmentFiles = [
-      config.age.secrets.hermes-discord.path
-    ];
     addToSystemPackages = true;
     extraPackages = [
       pkgs.nix
