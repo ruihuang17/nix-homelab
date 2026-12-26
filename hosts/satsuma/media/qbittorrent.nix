@@ -98,10 +98,14 @@ in
         PIA_USER=$(cat ${config.age.secrets.pia-username.path})
         PIA_PASS=$(cat ${config.age.secrets.pia-password.path})
 
+        # The response is a JSON line followed by a signature. Take the first
+        # line only after curl has finished: piping into `head -1` closed the
+        # pipe early, curl exited 23 (write error) and pipefail aborted this.
         SERVERLIST=$(${pkgs.curl}/bin/curl -s \
           --connect-timeout 10 --max-time 30 \
           --retry 5 --retry-delay 3 --retry-all-errors \
-          "https://serverlist.piaservers.net/vpninfo/servers/v6" | head -1)
+          "https://serverlist.piaservers.net/vpninfo/servers/v6")
+        SERVERLIST=''${SERVERLIST%%$'\n'*}
         WG_SERVER_IP=$(echo "$SERVERLIST" | ${pkgs.jq}/bin/jq -r --arg region "${piaRegion}" \
           '.regions[] | select(.id == $region) | .servers.wg[0].ip')
         WG_SERVER_CN=$(echo "$SERVERLIST" | ${pkgs.jq}/bin/jq -r --arg region "${piaRegion}" \
