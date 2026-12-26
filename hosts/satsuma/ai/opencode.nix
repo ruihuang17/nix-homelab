@@ -235,15 +235,6 @@ in
     group = "root";
   };
 
-  # SerpApi key for the Google Flights cash-fare checks. Stored without a
-  # trailing newline so it can be read verbatim.
-  age.secrets.serpapi-key = lib.mkIf (builtins.pathExists ../secrets/serpapi-key.age) {
-    file = ../secrets/serpapi-key.age;
-    mode = "0440";
-    owner = "root";
-    group = "opencode";
-  };
-
   # Refresh token for the UWaterloo IMAP account. The proxy below owns the
   # on-disk copy after first start; this is the seed and recovery token.
   age.secrets.email-mcp-uw-token = {

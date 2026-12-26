@@ -103,6 +103,8 @@ session. Deleting that session deletes the jobs.
 | `media-server-health` | `0 9 * * 1,5` | agent; may run `vpn-restart` once | `#hermes` thread `1563366080548966404` |
 | `career-ops-weekly-triage` | `0 10 * * 1` | agent | `#hermes` thread `1574462414894923989` |
 | `eb5-china-monthly` | `0 9 * * 3` | agent; the script lets only the 4th Wednesday through | DM to `454892601175441418` |
+| `japan-fare-watch-booked` | `0 9 * * *` | shell: `fare-watch.py booked` (1 SerpApi search) | DM `1566488785955594340`, only on a price move or error |
+| `japan-fare-watch-business` | `30 9 * * 1,4` | shell: `fare-watch.py business` (4 searches) | same |
 
 Agent jobs are code automations that start a fresh child session of the
 `cron` subagent each run, so runs do not share context. The job's prompt is
@@ -116,6 +118,13 @@ Scripts and their state:
   `~/state/homelab-cve-seen.json`.
 - `~/workspace/eb5-china-tracker` is a copy of the Hermes workspace.
 - `~/workspace/career-ops` links to `/ssd/data/career-ops`.
+- The Japan fare watch runs `hosts/satsuma/ai/fare-watch.py` straight from
+  `/etc/nixos`, so edits there apply on the next run without copying. It
+  reads the SerpApi key from `/run/agenix/serpapi-key-bot` and keeps prices
+  in `~/state/fare-watch.json`. It moved from the admin instance on
+  2026-12-26; that instance's state is archived in
+  `/var/lib/opencode/archives/fare-watch-state-20261226.tgz`, and the Matrix
+  `#homelab-alerts` copy of each alert was dropped.
 
 ### Managing jobs
 

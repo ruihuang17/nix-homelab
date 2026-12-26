@@ -182,7 +182,8 @@ in
   # The bot's own decrypted copy of the Stalwart MCP password, so the admin
   # instance's copy keeps its group (a running service only gains new
   # supplementary groups on restart).
-  # SerpApi key for the Japan fare watch (fare-watch.py).
+  # SerpApi key for the Japan fare watch (fare-watch.py), stored without a
+  # trailing newline. Only the bot uses it.
   age.secrets.serpapi-key-bot = lib.mkIf (builtins.pathExists ../secrets/serpapi-key.age) {
     file = ../secrets/serpapi-key.age;
     mode = "0440";
