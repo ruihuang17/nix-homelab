@@ -9,6 +9,7 @@
     kitty-bin
     rbw
     pinentry_mac # rbw is configured with `pinentry = "pinentry-mac"`
+    opencode
   ];
 
   homebrew = {
@@ -25,6 +26,7 @@
       "vorssaint"
       "thaw@beta"
       "thunderbird"
+      "obs"
     ];
 
     brews = [
