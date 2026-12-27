@@ -27,6 +27,7 @@
       "thaw@beta"
       "thunderbird"
       "obs"
+      "steam"
     ];
 
     brews = [
