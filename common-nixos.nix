@@ -64,7 +64,6 @@ in
 
   environment.systemPackages = with pkgs; [
     kitty.terminfo # so SSH from kitty (TERM=xterm-kitty) works
-    kiro-cli
     vim
     neovim
     lazygit # LazyVim's <leader>gg

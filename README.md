@@ -1,11 +1,12 @@
 # nix-homelab
 
-One flake for the whole homelab: three NixOS machines, two macOS machines, and
+One flake for the whole homelab: four NixOS machines, two macOS machines, and
 the packages/services that tie them together.
 
 | Host | Config | Platform | Address | Role |
 | --- | --- | --- | --- | --- |
 | `pomelo` | `hosts/pomelo/` | NixOS (unstable) | `10.0.10.40` | Desktop |
+| `lemon` | `hosts/lemon/` | NixOS (unstable) | `10.0.10.44` | Living room gaming PC (KDE Plasma, OpenLogi) |
 | `tangerine` | `hosts/tangerine/` | nix-darwin (aarch64) | `10.0.10.41` | MacBook Pro laptop |
 | `lime` | `hosts/lime/` | nix-darwin (aarch64) | `10.0.10.73` | Mac mini: iMessage bridge, Jellyfin |
 | `satsuma` | `hosts/satsuma/` | NixOS (unstable) | `10.0.10.72` | Main server: storage, nginx, Kanidm, Nextcloud, Matrix, media, monitoring, AI |
@@ -29,7 +30,7 @@ parallel, each output line is prefixed with the host name, and the full logs
 are saved to a temporary directory. CI uses the same script.
 
 ```sh
-scripts/deploy.sh                      # all five hosts
+scripts/deploy.sh                      # all six hosts
 scripts/deploy.sh bergamot lime        # a selection
 scripts/deploy.sh -b all               # build only, no activation
 scripts/deploy.sh -s satsuma           # one at a time, with Nix's progress bar
@@ -46,7 +47,7 @@ satsuma auto-upgrades daily at 04:00, commits `flake.lock` and pushes it to
 
 ```
 .
-├── flake.nix              # inputs + the five host configurations
+├── flake.nix              # inputs + the six host configurations
 ├── homelab.nix            # data: addresses, users/keys, GID, domain, dotfiles
 ├── common-nixos.nix       # every NixOS host
 ├── common-darwin.nix      # lime + tangerine
@@ -56,6 +57,7 @@ satsuma auto-upgrades daily at 04:00, commits `flake.lock` and pushes it to
 │   │                      #   (system/ holds kernel, power, storage, upgrades)
 │   ├── bergamot/          # nixosConfigurations.bergamot (hostname mail)
 │   ├── pomelo/            # desktop (+ nfs.nix)
+│   ├── lemon/             # living room gaming PC
 │   ├── lime/              # nix-darwin: Mac mini
 │   └── tangerine/         # nix-darwin: laptop
 ├── pkgs/                  # local derivations (matrix-mcp, mindroom-nio, kiro-gateway)

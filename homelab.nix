@@ -10,6 +10,7 @@ let
   # the matching ssh aliases.
   hosts = {
     homeassistant.address = "10.0.10.74";
+    lemon.address = "10.0.10.44";
     lime.address = "10.0.10.73";
     bergamot = {
       # The OVH VPS. networking.hostName stays "mail" (reverse DNS requires it);

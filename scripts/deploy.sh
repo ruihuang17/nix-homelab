@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploy this flake to one or more hosts.
 #
-#   scripts/deploy.sh                       # all five hosts, in parallel
+#   scripts/deploy.sh                       # all hosts, in parallel
 #   scripts/deploy.sh satsuma               # just one
 #   scripts/deploy.sh bergamot lime         # several
 #   scripts/deploy.sh -b all                # build only, no switch
@@ -15,13 +15,13 @@
 set -euo pipefail
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-all_hosts=(satsuma bergamot pomelo lime tangerine)
+all_hosts=(satsuma bergamot pomelo lemon lime tangerine)
 
 usage() {
   cat <<'EOF'
 Usage: scripts/deploy.sh [options] [host...]
 
-Hosts: satsuma, bergamot, pomelo, lime, tangerine, all (default: all)
+Hosts: satsuma, bergamot, pomelo, lemon, lime, tangerine, all (default: all)
 
 Options:
   -b, --build          build instead of switching

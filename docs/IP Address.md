@@ -7,6 +7,7 @@
 | 10.0.10.40 | `pomelo`                     | Rui's desktop  |
 | 10.0.10.42 | `celosia`                    | Lena's desktop |
 | 10.0.10.43 | `hibiscus`                   | Lena's laptop  |
+| 10.0.10.44 | `lemon`                      | Rui's living room gaming PC |
 |            |                              |                |
 | 10.0.10.72 | `satsuma`                    | NixOS          |
 | 10.0.10.73 | `lime`                       | MacOS          |

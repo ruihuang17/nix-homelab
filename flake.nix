@@ -88,7 +88,7 @@
         };
       };
 
-      # Tail module shared by every NixOS host (satsuma, mail, pomelo).
+      # Tail module shared by every NixOS host.
       nixosBase = {
         nixpkgs.overlays = [ opencodeCompletionFix pythonDocsFix ];
       };
@@ -134,6 +134,16 @@
           ./server.nix
           ./common-nixos.nix
           agenix.nixosModules.default
+          nixosBase
+        ];
+      };
+
+      nixosConfigurations.lemon = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./hosts/lemon/configuration.nix
+          ./common-nixos.nix
           nixosBase
         ];
       };

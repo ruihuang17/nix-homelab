@@ -27,6 +27,10 @@ Host pomelo
     HostName 10.0.10.40
     User rhuang
 
+Host lemon
+    HostName 10.0.10.44
+    User rhuang
+
 # Laptop Macbook
 Host tangerine
     HostName 10.0.10.41
