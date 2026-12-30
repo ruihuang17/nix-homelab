@@ -27,7 +27,7 @@ no configuration changed.
 | Dependency | Where | Breaks if it changes |
 | --- | --- | --- |
 | satsuma `100.72.25.50` | `hosts/bergamot/satsuma-watcher.nix`, `hosts/bergamot/backup-target.nix` (`from=`), `hosts/bergamot/stalwart.nix` (LDAP) | satsuma-down alerts, offsite Postgres backup, mail logins |
-| bergamot `100.91.236.114` | `homelab.nix`, `dots/ssh/config`, `hosts/satsuma/backup/postgres-backup.nix`, Prometheus scrape | ssh to the VPS, backups, monitoring |
+| bergamot `100.91.236.114` | `modules/homelab.nix`, `dots/ssh/config`, `hosts/satsuma/backup/postgres-backup.nix`, Prometheus scrape | ssh to the VPS, backups, monitoring |
 | bergamot sshd only on `tailscale0` | `hosts/bergamot/configuration.nix` | all ssh access to the VPS |
 | satsuma subnet route + exit node | admin console approval | remote LAN access |
 | ACL policy, key expiry, MagicDNS | admin console | whatever they allow |
@@ -78,7 +78,7 @@ Done this way on 2026-11-15; reuse it if the tailnet changes again.
    - Prometheus target `node bergamot` up, `/var/lib/satsuma-watcher/fail_count` is 0
 6. Remove the temporary ssh rule and deploy bergamot.
 
-If an address cannot be restored, update `homelab.nix`,
+If an address cannot be restored, update `modules/homelab.nix`,
 `hosts/bergamot/satsuma-watcher.nix`, `hosts/bergamot/backup-target.nix` and
 `hosts/bergamot/stalwart.nix` together and deploy satsuma and bergamot.
 

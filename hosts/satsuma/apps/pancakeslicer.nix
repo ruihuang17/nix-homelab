@@ -6,7 +6,7 @@
 # Docker image ships: a static Go server (orca-webapp-server), the C++
 # OrcaSlicer engine (nonplanar_slice_tool) with its bundled libraries, the
 # prebuilt web UI, and engine qualification metadata. The engine's ELF
-# interpreter resolves via programs.nix-ld (enabled in common-nixos.nix).
+# interpreter resolves via programs.nix-ld (enabled in modules/nixos.nix).
 #
 # Data lives in /var/lib/pancakeslicer (projects, profiles, printers,
 # preferences, job scratch) and is covered by the restic offsite backup

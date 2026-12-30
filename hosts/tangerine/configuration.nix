@@ -2,7 +2,7 @@
 { ... }:
 {
   imports = [
-    ../../common-darwin.nix
+    ../../modules/darwin.nix
     ./packages.nix
     ./thunderbird.nix
   ];
@@ -10,7 +10,7 @@
   networking.hostName = "tangerine";
   networking.computerName = "tangerine";
 
-  # The rest of rhuang's account comes from common-darwin.nix.
+  # The rest of rhuang's account comes from modules/darwin.nix.
   users.users.rhuang.uid = 501;
 
   # Touch ID for sudo. nix-darwin writes /etc/pam.d/sudo_local, which survives

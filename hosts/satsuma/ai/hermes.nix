@@ -5,7 +5,7 @@
   ...
 }:
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
 in
 {
   imports = [ inputs.hermes-agent.nixosModules.default ];

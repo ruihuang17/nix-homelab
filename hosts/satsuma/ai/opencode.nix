@@ -6,7 +6,7 @@
   ...
 }:
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
 
   port = 4096;
   primaryHost = "opencode.local.estrogenuinely.ca";

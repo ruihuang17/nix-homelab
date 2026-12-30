@@ -19,7 +19,7 @@
 # UWaterloo and Outlook.com accounts; all are stored in the profile afterwards.
 # Thunderbird cannot read a password from a file, so an age secret cannot feed it.
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
   profileDir = "/home/rhuang/.thunderbird/homelab";
 in
 {

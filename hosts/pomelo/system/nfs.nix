@@ -7,7 +7,7 @@
 # Mount points mirror the server paths: satsuma:/hdd/data -> ~/NAS/hdd/data,
 # satsuma:/ssd/photos -> ~/NAS/ssd/photos.
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
 
   nfsOptions = [
     "noatime"

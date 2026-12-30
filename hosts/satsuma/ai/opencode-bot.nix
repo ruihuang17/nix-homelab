@@ -9,7 +9,7 @@
   ...
 }:
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
   mcp = import ./opencode-mcp.nix { inherit pkgs inputs; };
   discord-bridge = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.discord-bridge;
 

@@ -6,7 +6,7 @@
 }:
 # Shared configuration for the NixOS *server* hosts (satsuma, bergamot).
 #
-# This is the file they import in addition to common-nixos.nix: second user,
+# This is the file they import in addition to modules/nixos.nix: second user,
 # root's ssh access, passwordless sudo is already in common, tailscale as a
 # subnet router, sshd reachable from the LAN, and the Prometheus node
 # exporter. Nothing here belongs on a desktop.

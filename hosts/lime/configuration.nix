@@ -12,13 +12,13 @@
   ...
 }:
 let
-  homelab = import ../../homelab.nix;
+  homelab = import ../../modules/homelab.nix;
 in
 {
   imports = [
     ./agents.nix
     ./homebrew.nix
-    ../../common-darwin.nix
+    ../../modules/darwin.nix
   ];
 
   networking.hostName = "lime";
@@ -42,7 +42,7 @@ in
     mode = "0400";
   };
 
-  # The rest of rhuang's account comes from common-darwin.nix.
+  # The rest of rhuang's account comes from modules/darwin.nix.
   users.users.rhuang.uid = 502;
 
   # --- autofs: the media library ------------------------------------------

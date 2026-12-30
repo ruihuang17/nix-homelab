@@ -48,10 +48,11 @@ satsuma auto-upgrades daily at 04:00, commits `flake.lock` and pushes it to
 ```
 .
 ├── flake.nix              # inputs + the six host configurations
-├── homelab.nix            # data: addresses, users/keys, GID, domain, dotfiles
-├── common-nixos.nix       # every NixOS host
-├── common-darwin.nix      # lime + tangerine
-├── server.nix             # satsuma + bergamot only
+├── modules/
+│   ├── homelab.nix        # data: addresses, users/keys, GID, domain, dotfiles
+│   ├── nixos.nix          # every NixOS host
+│   ├── darwin.nix         # lime + tangerine
+│   └── server.nix         # satsuma + bergamot only
 ├── hosts/
 │   ├── satsuma/           # one file per service, grouped by function
 │   │                      #   (system/ holds kernel, power, storage, upgrades)
@@ -61,7 +62,7 @@ satsuma auto-upgrades daily at 04:00, commits `flake.lock` and pushes it to
 │   ├── lime/              # nix-darwin: Mac mini
 │   └── tangerine/         # nix-darwin: laptop
 ├── pkgs/                  # local derivations (matrix-mcp, mindroom-nio, kiro-gateway)
-├── dots/                  # dotfiles linked into the hosts (via homelab.nix)
+├── dots/                  # dotfiles linked into the hosts (via modules/homelab.nix)
 ├── docs/                  # per-topic runbooks (Obsidian vault)
 ├── scripts/               # deploy.sh, drvpaths.sh; not imported by the flake
 └── tofu/                  # OpenTofu for OVHcloud, Cloudflare DNS and AWS SES
@@ -79,7 +80,7 @@ gets crowded, group files by function directly under the host directory.
 Pomelo uses `system/` and `desktop/`; Satsuma has groups such as `system/`,
 `media/` and `backup/`.
 
-Keep shared defaults in `common-nixos.nix`, `common-darwin.nix` or `server.nix`.
+Keep shared defaults in `modules/nixos.nix`, `modules/darwin.nix` or `modules/server.nix`.
 
 ## Secrets
 

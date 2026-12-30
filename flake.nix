@@ -119,8 +119,8 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/satsuma/configuration.nix
-          ./server.nix
-          ./common-nixos.nix
+          ./modules/server.nix
+          ./modules/nixos.nix
           agenix.nixosModules.default
           nixosBase
         ];
@@ -131,8 +131,8 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/bergamot/configuration.nix
-          ./server.nix
-          ./common-nixos.nix
+          ./modules/server.nix
+          ./modules/nixos.nix
           agenix.nixosModules.default
           nixosBase
         ];
@@ -143,7 +143,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/lemon/configuration.nix
-          ./common-nixos.nix
+          ./modules/nixos.nix
           nixosBase
         ];
       };
@@ -153,7 +153,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/pomelo/configuration.nix
-          ./common-nixos.nix
+          ./modules/nixos.nix
           nixosBase
         ];
       };
@@ -163,7 +163,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/lime/configuration.nix
-          ./common-darwin.nix
+          ./modules/darwin.nix
           agenix.darwinModules.default
         ];
       };
@@ -173,7 +173,7 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/tangerine/configuration.nix
-          ./common-darwin.nix
+          ./modules/darwin.nix
           agenix.darwinModules.default
         ];
       };

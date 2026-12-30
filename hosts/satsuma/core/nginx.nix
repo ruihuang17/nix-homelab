@@ -5,7 +5,7 @@
   ...
 }:
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
 in
 {
   # Mitigation for CVE-2026-123007 / CVE-2026-123633 (nginx HTTP/2 RCE,

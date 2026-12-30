@@ -3,7 +3,7 @@
   pkgs,
   ...
 }:
-# nix-darwin counterpart of common-nixos.nix: the Nix settings, rhuang's
+# nix-darwin counterpart of modules/nixos.nix: the Nix settings, rhuang's
 # account and the shell tooling every Mac (lime, tangerine) shares.
 #
 # NixOS-only options (systemd, users via activation, sshd) stay out, so this

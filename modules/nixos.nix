@@ -10,7 +10,7 @@
 # CLI packages and the dotfiles.
 #
 # Server-only pieces (Lena, root's keys, subnet-router Tailscale, the node
-# exporter) live in server.nix. A host opts in by importing the file; there is
+# exporter) live in modules/server.nix. A host opts in by importing the file; there is
 # no option that switches behaviour on.
 let
   homelab = import ./homelab.nix;
@@ -98,7 +98,7 @@ in
   # per host. mkAfter keeps the postgres-backup `Host bergamot-backup` block
   # ahead of these (ssh uses the first value it finds). Add a new host to
   # dots/ssh/config as well as to homelab.nix.
-  programs.ssh.extraConfig = lib.mkAfter (builtins.readFile ./dots/ssh/config);
+  programs.ssh.extraConfig = lib.mkAfter (builtins.readFile ../dots/ssh/config);
 
   programs.git = {
     enable = true;

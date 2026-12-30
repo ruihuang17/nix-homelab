@@ -9,7 +9,7 @@
 # Not covered: roles/globals (declared via ensureUsers); take `pg_dumpall --globals-only` if needed.
 { config, lib, ... }:
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
   repo = "sftp:backup@bergamot-backup:/var/lib/satsuma-backup/postgres";
   vpsHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGkF5aWM2D0nhzl0jYCzzb+ZQ3wKOWK+D4XzWv7Rl9L";
 in

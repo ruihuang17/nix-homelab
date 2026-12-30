@@ -3,7 +3,7 @@
 # is one of the dotfiles.
 #
 # This is a plain attrset, not a NixOS module. Import it as
-# `let homelab = import ../homelab.nix; in` and read the values you need.
+# `let homelab = import ../modules/homelab.nix; in` and read the values you need.
 # Nothing here defines options, so a host only gets what it asks for.
 let
   # LAN host table. `address` is what other hosts dial; dots/ssh/config holds
@@ -58,26 +58,26 @@ in
 
   # Dotfiles linked into every user's home. Keys are paths relative to $HOME.
   dotfiles = {
-    ".config/starship.toml" = ./dots/starship/starship.toml;
-    ".config/kitty/kitty.conf" = ./dots/kitty/kitty.conf;
-    ".config/kitty/catppuccin-mocha.conf" = ./dots/kitty/catppuccin-mocha.conf;
-    ".vimrc" = ./dots/vim/vimrc;
+    ".config/starship.toml" = ../dots/starship/starship.toml;
+    ".config/kitty/kitty.conf" = ../dots/kitty/kitty.conf;
+    ".config/kitty/catppuccin-mocha.conf" = ../dots/kitty/catppuccin-mocha.conf;
+    ".vimrc" = ../dots/vim/vimrc;
     # LazyVim, linked file by file: ~/.config/nvim stays a real directory
     # because lazy.nvim writes lazy-lock.json and lazyvim.json into it.
-    ".config/nvim/init.lua" = ./dots/nvim/init.lua;
-    ".config/nvim/lua/config/autocmds.lua" = ./dots/nvim/lua/config/autocmds.lua;
-    ".config/nvim/lua/config/keymaps.lua" = ./dots/nvim/lua/config/keymaps.lua;
-    ".config/nvim/lua/config/lazy.lua" = ./dots/nvim/lua/config/lazy.lua;
-    ".config/nvim/lua/config/options.lua" = ./dots/nvim/lua/config/options.lua;
-    ".config/nvim/lua/plugins/core.lua" = ./dots/nvim/lua/plugins/core.lua;
-    ".ssh/config" = ./dots/ssh/config;
+    ".config/nvim/init.lua" = ../dots/nvim/init.lua;
+    ".config/nvim/lua/config/autocmds.lua" = ../dots/nvim/lua/config/autocmds.lua;
+    ".config/nvim/lua/config/keymaps.lua" = ../dots/nvim/lua/config/keymaps.lua;
+    ".config/nvim/lua/config/lazy.lua" = ../dots/nvim/lua/config/lazy.lua;
+    ".config/nvim/lua/config/options.lua" = ../dots/nvim/lua/config/options.lua;
+    ".config/nvim/lua/plugins/core.lua" = ../dots/nvim/lua/plugins/core.lua;
+    ".ssh/config" = ../dots/ssh/config;
   };
 
   # Thunderbird profile files, used only by hosts that import a thunderbird.nix
   # (pomelo, tangerine). Not in `dotfiles`: the profile directory differs per
   # OS, and profiles.ini must be a writable copy rather than a link.
   thunderbird = {
-    userJs = ./dots/thunderbird/user.js;
-    profilesIni = ./dots/thunderbird/profiles.ini;
+    userJs = ../dots/thunderbird/user.js;
+    profilesIni = ../dots/thunderbird/profiles.ini;
   };
 }

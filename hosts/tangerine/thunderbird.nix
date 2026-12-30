@@ -6,7 +6,7 @@
 # macOS keeps profiles under ~/Library/Thunderbird. user.js is linked from the
 # store; profiles.ini is copied because Thunderbird rewrites it.
 let
-  homelab = import ../../homelab.nix;
+  homelab = import ../../modules/homelab.nix;
   base = "/Users/rhuang/Library/Thunderbird";
   as = "sudo -u rhuang";
 in

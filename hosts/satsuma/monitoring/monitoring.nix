@@ -5,7 +5,7 @@
   ...
 }:
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
 
   # Build the query+reduce+threshold data pipeline for a Grafana-managed alert
   # rule. `expr` is a PromQL instant query whose result is non-empty exactly
@@ -142,7 +142,7 @@ in
 
   ##########################################################################
   # node_exporter for satsuma itself is provided by the shared
-  # server.nix module (imported from the flake), listening on
+  # modules/server.nix module (imported from the flake), listening on
   # 127.0.0.1:9100 by default.
   ##########################################################################
 

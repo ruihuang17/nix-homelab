@@ -8,7 +8,7 @@
 # Segment budgeting app (github:ruihuang17/segment), behind Kanidm through
 # oauth2-proxy and limited to the LAN and tailnet. See docs/Segment.md.
 let
-  homelab = import ../../../homelab.nix;
+  homelab = import ../../../modules/homelab.nix;
   host = "segment.local.${homelab.domain}";
 
   # The app starts once both secrets exist, so a checkout without them
