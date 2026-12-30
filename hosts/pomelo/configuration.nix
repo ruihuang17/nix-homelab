@@ -15,6 +15,7 @@
     ./system/services.nix
 
     ./desktop/desktop.nix
+    ./desktop/local-ai.nix
     ./desktop/peripherals.nix
     ./desktop/packages.nix
     ./desktop/thunderbird.nix

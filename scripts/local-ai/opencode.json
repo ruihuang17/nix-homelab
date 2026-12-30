@@ -1,0 +1,66 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "pomelo": {
+      "name": "Pomelo Local",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "http://127.0.0.1:8000/v1" },
+      "compatibility": { "maxTokensField": "max_tokens" },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B-A3B (local)",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 262144, "output": 32768 },
+          "variants": [
+            {"id": "off", "body": {"chat_template_kwargs": {"enable_thinking": false}, "reasoning_budget_tokens": 0}},
+            {"id": "low", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 1024, "reasoning_effort": "low"}},
+            {"id": "medium", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 3072, "reasoning_effort": "low"}},
+            {"id": "high", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 6144, "reasoning_effort": "high"}},
+            {"id": "xhigh", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 8192, "reasoning_effort": "xhigh"}},
+            {"id": "max", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 12288, "reasoning_effort": "xhigh"}},
+            {"id": "think", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 6144, "reasoning_effort": "high"}}
+          ]
+        },
+        "qwen4-35b-a3b-uncensored": {
+          "name": "Qwen4 35B-A3B Uncensored (local)",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 262144, "output": 32768 },
+          "variants": [
+            {"id": "off", "body": {"chat_template_kwargs": {"enable_thinking": false}, "reasoning_budget_tokens": 0}},
+            {"id": "low", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 1024, "reasoning_effort": "low"}},
+            {"id": "medium", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 3072, "reasoning_effort": "low"}},
+            {"id": "high", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 6144, "reasoning_effort": "high"}},
+            {"id": "xhigh", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 8192, "reasoning_effort": "xhigh"}},
+            {"id": "max", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 12288, "reasoning_effort": "xhigh"}},
+            {"id": "think", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 6144, "reasoning_effort": "high"}}
+          ]
+        },
+        "qwen3.8-flash-next-coder": {
+          "name": "Qwen3.8 Flash Next Coder (Strata)",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 131072, "output": 32768 },
+          "variants": [
+            {"id": "off", "body": {"chat_template_kwargs": {"enable_thinking": false}, "reasoning_budget_tokens": 0}},
+            {"id": "low", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 1024, "reasoning_effort": "low"}},
+            {"id": "medium", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 3072, "reasoning_effort": "medium"}},
+            {"id": "high", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 6144, "reasoning_effort": "xhigh"}},
+            {"id": "xhigh", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 8192, "reasoning_effort": "xhigh"}},
+            {"id": "max", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 12288, "reasoning_effort": "xhigh"}},
+            {"id": "think", "body": {"chat_template_kwargs": {"enable_thinking": true}, "reasoning_budget_tokens": 6144, "reasoning_effort": "xhigh"}}
+          ]
+        },
+        "nemochonk-compact": {
+          "name": "Mistral NemoChonk Nano 95B Compact (Strata)",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 131072, "output": 32768 },
+          "variants": [
+            {"id": "off", "body": {"reasoning_effort": "none"}},
+            {"id": "low", "body": {"reasoning_effort": "low"}},
+            {"id": "high", "body": {"reasoning_effort": "high"}},
+            {"id": "max", "body": {"reasoning_effort": "max"}}
+          ]
+        }
+      }
+    }
+  }
+}
