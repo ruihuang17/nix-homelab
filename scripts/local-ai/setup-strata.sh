@@ -40,12 +40,21 @@ fi
 if [[ ! -s expert-profile.bin ]]; then
   tool make_profile --no-base --n-layer 40 --n-expert 256 --out expert-profile.bin
 fi
-if [[ ! -s coder/pack/tokenizer/vocab.json || ! -s coder/pack/native_experts.txt ]]; then
-  tool iq_pack --gguf coder/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf --out coder/pack
-fi
-for part in Compact DMTP5; do
-  ln -sfn "$part.strata" "nemo/NemoChonk-Nano-95B-A7B-$part.strata"
-done
-if [[ ! -s nemo/tokenizer-serve/vocab.json ]]; then
-  tool nemochonk_tokenizer --dir nemo/tokenizer --out nemo/tokenizer-serve
-fi
+
+# Inkling's pack embeds the template; the BPE vocabulary ships separately.
+export_tokenizer() {
+  local family=$1 model=$2 out=$1/tokenizer file
+  for file in vocab.json merges.txt token_type.json tokenizer.json chat_template.jinja; do
+    if [[ ! -s $out/$file ]]; then
+      "$env" LD_LIBRARY_PATH="$root/$family/engine:/run/opengl-driver/lib" \
+        "$family/engine/strata-$family" --export-tokenizer "$model" "$out"
+      if [[ $family == inkling ]]; then
+        tool inkling_tokenizer --hf-json inkling/tokenizer.json \
+          --template "$out/chat_template.jinja" --out "$out"
+      fi
+      break
+    fi
+  done
+}
+export_tokenizer glimmer glimmer/Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf
+export_tokenizer inkling inkling/Inkling-2-Mini-SQ-15.strata

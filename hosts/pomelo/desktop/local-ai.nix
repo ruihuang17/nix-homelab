@@ -1,7 +1,14 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   src = ../../../scripts/local-ai;
-  models = import (src + "/profiles.nix");
+  models = import (src + "/profiles.nix") {
+    data = "${config.users.users.rhuang.home}/.local/share/strata-q4";
+  };
   router = pkgs.linkFarm "pomelo-strata" (
     {
       "router.py" = src + "/router.py";

@@ -1,19 +1,27 @@
 # Local Strata models on Pomelo
 
 In OpenCode, select **Pomelo Local** under `/models`. The choice applies to
-the current session. All profiles accept text and expose tool calls.
+the current session. All profiles accept text and images and expose tool
+calls. Each profile reads images with its own vision file on the CPU.
 
 | Model ID | Weights | Context / max output |
 | --- | --- | --- |
 | `pomelo/qwen4-35b-a3b` | Unsloth UD-Q4_K_S | 262,144 / 32,768 |
 | `pomelo/qwen4-35b-a3b-uncensored` | AtomicChat AD-IQ4_XS | 262,144 / 32,768 |
-| `pomelo/qwen3.8-flash-next-coder` | ISTA-DASLab IQ1_M, expert-pruned for code | 131,072 / 32,768 |
-| `pomelo/nemochonk-compact` | Mistral NemoChonk Nano 95B-A7B Preview, Strata Compact | 131,072 / 32,768 |
+| `pomelo/inkling-2-mini-sq-15` | SQ-15, drafting off | 131,072 / 4,096 |
+| `pomelo/muse-glimmer-1.5-30b-uncensored` | IQ3_S_RCO, DFlash 7 | 262,144 / 4,096 |
 
-The new profiles start with conservative context sizes. Coder omits the
-optional draft layer. NemoChonk uses DMTP5 and offers `off`, `low`, `high`
-and `max` reasoning effort. See [opencode.json](opencode.json) for variant
-settings. The Qwen4 profiles each have their own MTP layer and tokenizer.
+Use a fresh session when switching to Inkling from a conversation longer
+than 128K. Its cache reuses an exact prompt prefix on follow-ups. Editing
+the previous prompt can force a full read even if only its last line changes.
+For Glimmer image requests, allow room for thinking (tested with a 512-token
+reasoning budget and 768 output tokens).
+
+The Qwen4 profiles each have their own MTP layer and tokenizer.
+See [opencode.json](opencode.json) for variant settings.
+
+NemoChonk Nano 95B was tried and removed: it decoded at about 40 tokens/s
+and its RAM tiers starved Pomelo's 32 GiB badly enough to freeze the desktop.
 
 ## Installation
 
@@ -24,7 +32,7 @@ Building the system does not download model weights or run inference.
 
 After switching to the NixOS configuration, run `setup-local-ai` as the
 desktop user, then `systemctl --user start qwen.service`. The service starts
-automatically on subsequent logins. Allow 270 GB of disk space for a fresh
+automatically on subsequent logins. Allow 230 GB of disk space for a fresh
 installation. To prepare the files before switching, run
 `nix run .#nixosConfigurations.pomelo.config.system.build.setup-local-ai`
 from the repo root.
@@ -40,7 +48,10 @@ user config, so remove any hand-copied `providers.pomelo` from
 - `~/.local/share/strata-q4/` holds the engine packages, Strata source,
   Python dependencies and converted files. [atomic-ple.py](atomic-ple.py) expands
   AtomicChat's Q4_1 embedding blocks to Q5_1 by zeroing the extra bits.
-- [fetch-large.sh](fetch-large.sh) pins the CUDA engines and model downloads.
+- [fetch-large.sh](fetch-large.sh) pins the CUDA engines and model downloads,
+  including the Qwen4 vision files in `strata-q4/vision/`. The default `all`
+  includes Glimmer and Inkling. [setup-strata.sh](setup-strata.sh) prepares
+  their tokenizers under `glimmer/tokenizer/` and `inkling/tokenizer/`.
 
 ### One-time migration from the user-installed unit
 
@@ -67,11 +78,25 @@ plus model listing and health queries. Keep it on loopback; it has no API key.
 The router serializes requests, loads the selected engine on demand, and
 releases it on a model change or after ten minutes idle.
 
+Both Qwen4 profiles use a four-token MTP draft window and a 1024 MiB
+VRAM reserve. On Pomelo, three synthetic 79K-context requests with tools
+and a 3072-token thinking budget gave median Uncensored decode rates of
+170, 159 and 164 tok/s for draft windows 2, 3 and 4 respectively at
+temperature 1.0. One window-2 request ended early with a tool call.
+Window 4 at temperature 0 reached 170 and 177 tok/s in two sets of three.
+For predictable tasks, try `temperature: 0` in the request. For routine
+edits, select `low` to cap reasoning at 1024 tokens. Both can change
+answer quality. The earlier 200+ tok/s standard Qwen4 code benchmarks
+used different prompts, sampling and VRAM settings.
+
 The service leaves system RAM uncapped. Applying `MemoryHigh=16G`
-to an already loaded Qwen4 caused severe reclaim stalls on Pomelo. Both Qwen4
-profiles retain their original memory settings. Coder budgets 10 GiB for CPU
-experts; NemoChonk budgets 10 GiB for its pinned host tier. Other allocations
-and file cache also count. SSD reads can slow down large prompts.
+to an already loaded Qwen4 caused severe reclaim stalls on Pomelo. Instead,
+each Qwen profile budgets 10 GiB of RAM for the experts the GPU does not hold
+(`--resident-budget-gib 10`); the rest are read from the model files. On
+Pomelo this kept Qwen4 at 15.7–17.2 GiB in the initial tests. A live
+Uncensored session with vision later reached about 21 GiB combined RSS.
+Watch `MemAvailable` and `/proc/pressure/memory` as the context grows. Other allocations and
+file cache also count. SSD reads can slow down large prompts.
 
 ```sh
 systemctl --user show qwen.service -p MemoryCurrent -p MemoryHigh -p MemorySwapCurrent
@@ -82,20 +107,3 @@ systemctl --user start qwen.service
 For later benchmarking, `benchmark.py` takes the model ID without `pomelo/`.
 It sends two short prompts twice, reporting time to first token and generation
 speed. The first request can include model loading.
-
-### Deferred tests (manual only)
-
-- Compare Coder and NemoChonk at 131,072, 204,800 and 262,144 tokens.
-  Match engine and OpenCode limits for each run. With 32,768 reserved for
-  output, allow at most 98,304, 172,032 and 229,376 input tokens respectively,
-  including templates, system instructions and tools. Record actual counts.
-  Separately try a 200,000-token input at 262,144 capacity on all four models.
-- Evaluate the 16 GiB RAM target by adjusting expert budgets at cold start in
-  an isolated process. Leave the live service uncapped. On the larger models, vary one memory
-  control at a time. Track peak service RAM, swap, reclaim, SSD reads and VRAM.
-  Stop if sustained paging makes the desktop unresponsive.
-- Repeat identical multi-file coding tasks, retrieval at varied positions,
-  streamed tool calls and follow-ups. Check edits against tests, tool arguments,
-  retrieval accuracy and premature compaction. Compare median cold startup,
-  fresh and cached time to first token, prompt and decode rates, and total time
-  to a correct result. Restore the configured defaults after each comparison.

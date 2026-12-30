@@ -1,11 +1,21 @@
+{ data }:
 let
   # OpenCode and the engines must agree on model IDs and context lengths.
   models = (builtins.fromJSON (builtins.readFile ./opencode.json)).providers.pomelo.models;
-  qwen4 = prefix: ple: {
+  # CPU readers leave the 4080's VRAM to the expert cache.
+  reader = exe: mmproj: model: {
+    exe = "${exe}/strata-vision";
+    inherit mmproj model;
+    gpu = false;
+    max_tokens = 1024;
+    threads = 8;
+  };
+  qwen4 = prefix: ple: mmproj: ctx: {
     arch = "qwen4exp_q4_lite";
     exe = "engine/strata";
     tokenizer = "${prefix}pack40/tokenizer";
     reasoning_effort = "off";
+    vision = reader "engine" mmproj "${prefix}trunk.gguf";
     args = [
       "--pack"
       "${prefix}pack40"
@@ -20,89 +30,89 @@ let
       "--mtp"
       "${prefix}mtp"
       "--spec"
-      "2"
+      "4"
       "--spec-min-p"
       "0.5"
+      # Expert weights only. Long prompts and the vision reader use additional RAM.
+      "--resident-budget-gib"
+      "10"
+      "--expert-cache"
+      "auto"
+      "--max-context"
+      ctx
+      "--kv"
+      "int8"
+      "--prefill"
+      "auto"
+      "--vram-reserve-mib"
+      "1024"
     ];
   };
-  coder = "coder/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M";
-  nemo = "nemo/NemoChonk-Nano-95B-A7B";
   profiles = {
-    qwen4-35b-a3b = qwen4 "" "../qwen4/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf";
-    qwen4-35b-a3b-uncensored = qwen4 "atomic-" "atomic-ple.gguf";
-    "qwen3.8-flash-next-coder" = {
-      family = "coder";
-      exe = "coder/engine/strata";
-      tokenizer = "coder/pack/tokenizer";
-      mtp = false;
+    # The vision probe runs from the engine directory, so it needs absolute paths.
+    inkling-2-mini-sq-15 = ctx: {
+      arch = "inkling2_loop";
+      exe = "inkling/engine/strata-inkling";
+      tokenizer = "inkling/tokenizer";
+      parallel = 1;
+      reasoning_effort = "off";
       drafting = "off";
+      slot_cache_mib = 0;
+      conversation_cache_gb = 0;
       args = [
-        "--pack"
-        "coder/pack"
         "--native"
-        "${coder}-00001-of-00002.gguf"
-        "--ple-gguf"
-        "${coder}-00002-of-00002.gguf"
-        "--expert-profile"
-        "src/terminal/data/expert-profile-coder.bin"
-        "--resident-budget-gib"
-        "10"
+        "${data}/inkling/Inkling-2-Mini-SQ-15.strata"
+        "--vision"
+        "${data}/inkling/Inkling-2-Mini-Vision-v2.strata"
+        "--vision-reader"
+        "cpu"
+        "--max-context"
+        ctx
+        "--vram-reserve-mib"
+        "1280"
+        "--kv"
+        "fp8"
       ];
     };
-    nemochonk-compact = {
-      family = "nemochonk";
-      arch = "nemochonk";
-      exe = "nemo/engine/strata-nemochonk";
-      tokenizer = "nemo/tokenizer-serve";
-      reasoning_effort = "none";
-      drafting = "off";
-      nemochonk_dmtp5 = "${nemo}-DMTP5.strata";
+    "muse-glimmer-1.5-30b-uncensored" = ctx: {
+      arch = "muse-glimmer";
+      exe = "glimmer/engine/strata-glimmer";
+      tokenizer = "glimmer/tokenizer";
+      parallel = 1;
+      reasoning_effort = "off";
       args = [
         "--model"
-        "${nemo}-Compact.strata"
-        "--dmtp5"
-        "${nemo}-DMTP5.strata"
-        "--ram-gib"
-        "10"
-        "--vram-gib"
-        "13"
+        "${data}/glimmer/Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf"
+        "--mmproj"
+        "${data}/glimmer/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"
+        "--vision-mode"
+        "cpu"
+        "--capacity"
+        ctx
+        "--kv"
+        "q8_0"
+        "--kv-swa"
+        "q8_0"
+        "--draft"
+        "${data}/glimmer/dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf"
+        "--draft-k"
+        "7"
       ];
     };
+    qwen4-35b-a3b =
+      qwen4 "" "../qwen4/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf"
+        "vision/qwen4-mmproj-BF16.gguf";
+    qwen4-35b-a3b-uncensored = qwen4 "atomic-" "atomic-ple.gguf" "vision/atomic-mmproj-BF16.gguf";
   };
 in
 assert builtins.attrNames profiles == builtins.attrNames models;
 builtins.mapAttrs (
   id: profile:
-  let
-    ctx = toString models.${id}.limit.context;
-  in
-  profile
+  profile (toString models.${id}.limit.context)
   // {
     model_name = id;
     backend = "cuda";
     gpu = [ 0 ];
     cwd = ".";
-    args =
-      profile.args
-      ++ (
-        if profile.family or "" == "nemochonk" then
-          [
-            "--ctx"
-            ctx
-          ]
-        else
-          [
-            "--expert-cache"
-            "auto"
-            "--max-context"
-            ctx
-            "--kv"
-            "int8"
-            "--prefill"
-            "auto"
-            "--vram-reserve-mib"
-            "1024"
-          ]
-      );
   }
 ) profiles
