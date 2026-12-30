@@ -29,9 +29,11 @@ installation. To prepare the files before switching, run
 `nix run .#nixosConfigurations.pomelo.config.system.build.setup-local-ai`
 from the repo root.
 
-The installer preserves existing OpenCode settings. When migrating another machine,
-merge `providers.pomelo` from [opencode.json](opencode.json) into the active
-`~/.config/opencode/opencode.jsonc` or `opencode.json` and use `/reload`.
+OpenCode gets the `pomelo` provider from [opencode.json](opencode.json) through
+`homelab.opencode.providers`, written to `/etc/opencode/opencode.json` by
+[modules/opencode](../../modules/opencode/default.nix). That file overrides
+user config, so remove any hand-copied `providers.pomelo` from
+`~/.config/opencode/opencode.jsonc` after switching.
 
 - `~/.local/share/qwen4/` holds the original Qwen4 shards. Keep them:
   standard Qwen4 reads the second shard directly.

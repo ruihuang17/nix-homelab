@@ -52,7 +52,8 @@ satsuma auto-upgrades daily at 04:00, commits `flake.lock` and pushes it to
 │   ├── homelab.nix        # data: addresses, users/keys, GID, domain, dotfiles
 │   ├── nixos.nix          # every NixOS host
 │   ├── darwin.nix         # lime + tangerine
-│   └── server.nix         # satsuma + bergamot only
+│   ├── server.nix         # satsuma + bergamot only
+│   └── opencode/          # OpenCode providers for pomelo + tangerine
 ├── hosts/
 │   ├── satsuma/           # one file per service, grouped by function
 │   │                      #   (system/ holds kernel, power, storage, upgrades)
@@ -92,7 +93,9 @@ cd hosts/satsuma   # or hosts/bergamot/, hosts/lime/
 agenix -e secret.age -i /etc/ssh/ssh_host_ed25519_key
 ```
 
-Recipients are declared in `hosts/<host>/secrets/secrets.nix`. See
+Recipients are declared in `hosts/<host>/secrets/secrets.nix`. A secret shared
+by several hosts lives with the module that uses it, such as
+`modules/opencode/secrets/`. See
 [docs/Secrets.md](docs/Secrets.md) for the editing and rekeying workflow.
 
 ## Verifying a refactor

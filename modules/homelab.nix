@@ -20,7 +20,11 @@ let
     };
     orange.address = "10.0.10.23";
     pomelo.address = "10.0.10.40";
-    satsuma.address = "10.0.10.72";
+    satsuma = {
+      address = "10.0.10.72";
+      # Desktops reach satsuma's kiro-gateway over Tailscale (modules/opencode).
+      tailscale = "100.72.25.50";
+    };
     tangerine.address = "10.0.10.41";
   };
 in

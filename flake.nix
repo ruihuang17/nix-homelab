@@ -154,6 +154,8 @@
         modules = [
           ./hosts/pomelo/configuration.nix
           ./modules/nixos.nix
+          ./modules/opencode
+          agenix.nixosModules.default
           nixosBase
         ];
       };
@@ -174,6 +176,7 @@
         modules = [
           ./hosts/tangerine/configuration.nix
           ./modules/darwin.nix
+          ./modules/opencode
           agenix.darwinModules.default
         ];
       };

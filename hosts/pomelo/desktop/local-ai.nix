@@ -40,13 +40,6 @@ let
       mkdir -p "$HOME/.local/share/strata-q4"
       ${pkgs.bash}/bin/bash ${src}/fetch-large.sh
       QWEN_ENV=${runtime} ${pkgs.bash}/bin/bash ${src}/setup-strata.sh
-
-      config="$HOME/.config/opencode/opencode.jsonc"
-      if [[ ! -e "$config" && ! -e "''${config%c}" ]]; then
-        install -Dm600 ${src}/opencode.json "$config"
-      elif ! cmp -s ${src}/opencode.json "$config"; then
-        echo "Existing OpenCode config preserved. Merge providers.pomelo from ${src}/opencode.json."
-      fi
     '';
   };
 in
@@ -54,6 +47,10 @@ in
   system.build.local-ai = router;
   system.build.setup-local-ai = setup;
   environment.systemPackages = [ setup ];
+
+  # The router's model IDs and limits, offered to OpenCode as the pomelo provider.
+  homelab.opencode.providers.pomelo =
+    (builtins.fromJSON (builtins.readFile (src + "/opencode.json"))).providers.pomelo;
 
   systemd.user.services.qwen = {
     description = "Local Strata models for OpenCode";

@@ -238,7 +238,8 @@ ready to interrupt any in-flight turn. Saved sessions survive restarts.
 Two OpenCode instances run on satsuma: this one and the unprivileged
 [[OpenCode Bot]]. `/etc/opencode/opencode.json` is machine-wide and overrides
 user and project config, so it now holds only what both share: the Kiro
-provider. Each instance's MCP servers live in its service user's
+provider. Its model list is `modules/opencode/kiro-models.nix`, shared with the
+desktops (see `modules/opencode/README.md`). Each instance's MCP servers live in its service user's
 `~/.config/opencode/opencode.json`, a tmpfiles symlink to
 `/etc/opencode-instances/<user>/opencode.json`. OpenCode merges that file with
 the hand-edited `opencode.jsonc` next to it. The server definitions themselves

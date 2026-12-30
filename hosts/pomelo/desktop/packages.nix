@@ -48,7 +48,6 @@
     # Development
     vscode
     sublime4
-    opencode
     gh
     git
     btop
@@ -61,7 +60,6 @@
     appimage-run
     chatgpt
     codex
-    opencode-desktop
 
     # Documents
     libreoffice-qt

@@ -21,6 +21,12 @@
     ./desktop/thunderbird.nix
   ];
 
+  homelab.opencode = {
+    enable = true;
+    desktop = true;
+    kiro.enable = true;
+  };
+
   system.stateVersion = "26.05"; # the release this machine was first installed with
 
   networking.hostName = "pomelo";
