@@ -612,7 +612,7 @@ sudo nixos-rebuild switch --flake /etc/nixos#satsuma
 
 ### Thunderbird on pomelo
 
-`hosts/pomelo/modules/thunderbird.nix` creates a Nix-managed Thunderbird profile at
+`hosts/pomelo/desktop/thunderbird.nix` creates a Nix-managed Thunderbird profile at
 `~/.thunderbird/homelab`, links `dots/thunderbird/user.js` into it, and adds a
 `thunderbird-homelab` launcher. It is a separate profile, so the existing
 manual profile (and its Proton/CSClub accounts) is untouched. The first launch

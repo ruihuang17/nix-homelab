@@ -1,6 +1,9 @@
-{ pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ./games.nix
+    ./packages.nix
+  ];
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -25,11 +28,7 @@
   users.users.rhuang = {
     description = "Rui Huang";
     extraGroups = [ "networkmanager" ];
-    packages = [ pkgs.kdePackages.kate ];
   };
-  environment.systemPackages = [ pkgs.wget ];
-  programs.firefox.enable = true;
-  programs.openlogi.enable = true;
 
   system.stateVersion = "26.05";
 }

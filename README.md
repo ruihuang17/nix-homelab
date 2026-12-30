@@ -56,7 +56,7 @@ satsuma auto-upgrades daily at 04:00, commits `flake.lock` and pushes it to
 │   ├── satsuma/           # one file per service, grouped by function
 │   │                      #   (system/ holds kernel, power, storage, upgrades)
 │   ├── bergamot/          # nixosConfigurations.bergamot (hostname mail)
-│   ├── pomelo/            # desktop (+ nfs.nix)
+│   ├── pomelo/            # desktop, split into system/ and desktop/
 │   ├── lemon/             # living room gaming PC
 │   ├── lime/              # nix-darwin: Mac mini
 │   └── tangerine/         # nix-darwin: laptop
@@ -67,8 +67,19 @@ satsuma auto-upgrades daily at 04:00, commits `flake.lock` and pushes it to
 └── tofu/                  # OpenTofu for OVHcloud, Cloudflare DNS and AWS SES
 ```
 
-Shared config is plain NixOS/Darwin modules imported explicitly by each host;
-there is no module framework.
+### Host layout
+
+Use `hosts/<name>/configuration.nix` as the entry point. Keep host identity,
+state version and explicit imports there. On NixOS, keep the generated
+`hardware-configuration.nix` alongside it.
+
+Start flat. Keep a handful of feature files beside `configuration.nix`, like
+Tangerine’s `packages.nix` and Lemon’s `games.nix`. When the host directory
+gets crowded, group files by function directly under the host directory.
+Pomelo uses `system/` and `desktop/`; Satsuma has groups such as `system/`,
+`media/` and `backup/`.
+
+Keep shared defaults in `common-nixos.nix`, `common-darwin.nix` or `server.nix`.
 
 ## Secrets
 

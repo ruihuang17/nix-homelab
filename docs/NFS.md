@@ -64,7 +64,7 @@ all.
 
 ### pomelo (desktop, 10.0.10.40)
 
-`hosts/pomelo/modules/nfs.nix` mounts all five datasets under `~/NAS`, at the
+`hosts/pomelo/system/nfs.nix` mounts all five datasets under `~/NAS`, at the
 same path as on satsuma (`/hdd/data` -> `~/NAS/hdd/data`):
 
 ```

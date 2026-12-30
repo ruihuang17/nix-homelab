@@ -1,6 +1,6 @@
 { lib, ... }:
 # Thunderbird on the laptop, with the same Nix-managed `homelab` profile and
-# accounts as pomelo (see hosts/pomelo/modules/thunderbird.nix). The app itself
+# accounts as pomelo (see hosts/pomelo/desktop/thunderbird.nix). The app itself
 # is the `thunderbird` cask in packages.nix.
 #
 # macOS keeps profiles under ~/Library/Thunderbird. user.js is linked from the

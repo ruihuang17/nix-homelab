@@ -6,16 +6,18 @@
   imports = [
     ./hardware-configuration.nix
     ../../common-nixos.nix
-    ./modules/boot.nix
-    ./modules/nvidia.nix
-    ./modules/users.nix
-    ./modules/networking.nix
-    ./modules/nfs.nix
-    ./modules/desktop.nix
-    ./modules/peripherals.nix
-    ./modules/system-services.nix
-    ./modules/packages.nix
-    ./modules/thunderbird.nix
+
+    ./system/boot.nix
+    ./system/nvidia.nix
+    ./system/users.nix
+    ./system/networking.nix
+    ./system/nfs.nix
+    ./system/services.nix
+
+    ./desktop/desktop.nix
+    ./desktop/peripherals.nix
+    ./desktop/packages.nix
+    ./desktop/thunderbird.nix
   ];
 
   system.stateVersion = "26.05"; # the release this machine was first installed with
