@@ -39,18 +39,37 @@
       groveShell =
         pkgs:
         pkgs.mkShell {
-          packages = with pkgs; [
-            nodejs_24
-            git
-            openssh
-            rsync
-            curl
-            netcat-openbsd
-            chromium
-          ];
+          # macOS supplies nc. Use a local browser there for Playwright.
+          packages =
+            with pkgs;
+            [
+              nodejs_24
+              git
+              openssh
+              rsync
+              curl
+            ]
+            ++ lib.optionals stdenv.hostPlatform.isLinux [
+              netcat-openbsd
+              chromium
+            ];
 
           shellHook = ''
-            export CHROMIUM_PATH="${pkgs.chromium}/bin/chromium"
+            ${
+              if pkgs.stdenv.hostPlatform.isDarwin then
+                ''
+                  if [ -z "''${CHROMIUM_PATH:-}" ]; then
+                    for browser in "Chromium" "Google Chrome"; do
+                      if [ -x "/Applications/$browser.app/Contents/MacOS/$browser" ]; then
+                        export CHROMIUM_PATH="/Applications/$browser.app/Contents/MacOS/$browser"
+                        break
+                      fi
+                    done
+                  fi
+                ''
+              else
+                ''export CHROMIUM_PATH="${pkgs.chromium}/bin/chromium"''
+            }
             export PROM_URL="''${PROM_URL:-http://127.0.0.1:9090}"
             echo "Grove dev shell: Node $(node --version), npm $(npm --version)"
             echo "  npm install   install dependencies"
@@ -90,7 +109,10 @@
 
       # Tail module shared by every NixOS host.
       nixosBase = {
-        nixpkgs.overlays = [ opencodeCompletionFix pythonDocsFix ];
+        nixpkgs.overlays = [
+          opencodeCompletionFix
+          pythonDocsFix
+        ];
       };
     in
     {
