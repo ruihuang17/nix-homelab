@@ -65,6 +65,16 @@ in
   };
 
   zramSwap.enable = true;
+  boot.kernel.sysctl."vm.swappiness" = 10;
+
+  # /swap is a separate Btrfs subvolume so root snapshots can skip it.
+  swapDevices = [
+    {
+      device = "/swap/swapfile";
+      size = 32 * 1024; # MiB
+      priority = 1; # Prefer zram (5).
+    }
+  ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
 }
