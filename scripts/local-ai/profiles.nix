@@ -15,6 +15,8 @@ let
     exe = "engine/strata";
     tokenizer = "${prefix}pack40/tokenizer";
     reasoning_effort = "off";
+    # Retain the history before a short final message, including edited retries.
+    env.STRATA_CACHE_MESSAGE_BOUNDARY = "1";
     vision = reader "engine" mmproj "${prefix}trunk.gguf";
     args = [
       "--pack"

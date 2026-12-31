@@ -9,15 +9,26 @@ let
   models = import (src + "/profiles.nix") {
     data = "${config.users.users.rhuang.home}/.local/share/strata-q4";
   };
+  checkedRouter = pkgs.runCommand "strata-router" { } ''
+    mkdir -p "$out"
+    cp ${src + "/router.py"} "$out/router.py"
+    PYTHONPATH="$out" ${pkgs.python312}/bin/python3 -B ${src + "/test_router.py"}
+  '';
   router = pkgs.linkFarm "pomelo-strata" (
     {
-      "router.py" = src + "/router.py";
+      "router.py" = "${checkedRouter}/router.py";
     }
     // lib.mapAttrs' (
       id: settings:
       lib.nameValuePair "${id}.json" (pkgs.writeText "${id}.json" (builtins.toJSON settings))
     ) models
   );
+  benchmark = pkgs.writeShellApplication {
+    name = "benchmark-local-ai-cache";
+    text = ''
+      exec ${pkgs.python312}/bin/python3 ${src + "/benchmark-cache.py"} "$@"
+    '';
+  };
   # Strata's CUDA engines expect a Linux FHS layout.
   runtime = pkgs.buildFHSEnv {
     name = "qwen-env";
@@ -53,7 +64,11 @@ in
 {
   system.build.local-ai = router;
   system.build.setup-local-ai = setup;
-  environment.systemPackages = [ setup ];
+  system.build.benchmark-local-ai-cache = benchmark;
+  environment.systemPackages = [
+    setup
+    benchmark
+  ];
 
   # The router's model IDs and limits, offered to OpenCode as the pomelo provider.
   homelab.opencode.providers.pomelo =

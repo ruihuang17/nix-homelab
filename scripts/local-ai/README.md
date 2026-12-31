@@ -28,7 +28,9 @@ and its RAM tiers starved Pomelo's 32 GiB badly enough to freeze the desktop.
 [Pomelo's NixOS module](../../hosts/pomelo/desktop/local-ai.nix) owns the
 `qwen.service` user unit, FHS runtime, router and installer. [profiles.nix](profiles.nix)
 generates each engine configuration with the context limit in [opencode.json](opencode.json).
-Building the system does not download model weights or run inference.
+The router build runs its unit tests without model weights or a GPU.
+To build just the router and profiles, run
+`nix build .#nixosConfigurations.pomelo.config.system.build.local-ai`.
 
 After switching to the NixOS configuration, run `setup-local-ai` as the
 desktop user, then `systemctl --user start qwen.service`. The service starts
@@ -77,6 +79,39 @@ overrides `ExecStart`, then run `systemctl --user start qwen.service`.
 plus model listing and health queries. Keep it on loopback; it has no API key.
 The router serializes requests, loads the selected engine on demand, and
 releases it on a model change or after ten minutes idle.
+
+### Diagnosing prompt rereads
+
+```sh
+journalctl --user -fu qwen.service -g 'prompt (messages|tokens|stream|no comparison)'
+```
+
+The router compares consecutive requests to the loaded model, including
+requests from different sessions. `shared=12 first_diff=end->assistant`
+means all 12 previous messages were sent unchanged and an assistant message
+was appended. `shared=3 first_diff=tool->tool` means the fourth message
+changed. `changed` lists changes to tool definitions, tool choice, template
+options and reasoning effort. The comparison uses in-memory keyed hashes;
+neither hashes nor message contents go into the journal.
+
+For completed streams, `tokens` and `cached` come from Strata's final usage
+record. The engine compares rendered tokens, so matching JSON messages
+don't guarantee a matching checkpoint. A cancelled stream may have no usage
+record. The expert cache percentage measures model weights.
+
+Both Qwen4 profiles set `STRATA_CACHE_MESSAGE_BOUNDARY=1`. Strata can
+checkpoint history before a short final message (at least 8,192 prefix
+tokens, at most 1,024 tail tokens). This can add work during a fresh
+prefill and cannot recover a prefix changed earlier in the conversation.
+
+On an idle server, `benchmark-local-ai-cache qwen4-35b-a3b-uncensored`
+tests edits and a disconnect during generation. This replaces the live
+prompt. On Pomelo the short edit reused 30,027 of 30,039 tokens with
+message-boundary checkpoints (177 ms), versus zero by default (4,358 ms)
+or with `--prompt-cache-tail` alone (3,788 ms). This synthetic test does
+not reproduce how OpenCode rewrites history after Stop.
+
+### Qwen4 performance
 
 Both Qwen4 profiles use a four-token MTP draft window and a 1024 MiB
 VRAM reserve. On Pomelo, three synthetic 79K-context requests with tools
