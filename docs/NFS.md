@@ -12,7 +12,7 @@ registers them with `exportfs`.
 | Dataset | Mountpoint | Allowed clients | `sharenfs` |
 | --- | --- | --- | --- |
 | `hdd/mediaSrv` | `/hdd/mediaSrv` | LAN `10.0.10.0/24` | `rw=@10.0.10.0/24,no_root_squash,insecure` |
-| `hdd/data` | `/hdd/data` | `pomelo` `10.0.10.40/32` | `rw=10.0.10.40/32,no_root_squash,no_all_squash` |
+| `hdd/data` | `/hdd/data` | `pomelo` `10.0.10.40/32`, `lemon` `10.0.10.44/32` | `rw=10.0.10.40/32,rw=10.0.10.44/32,no_root_squash,no_all_squash` |
 | `hdd/backup` | `/hdd/backup` | `pomelo` `10.0.10.40/32` | `rw=10.0.10.40/32,no_root_squash` |
 | `zpool/data` | `/ssd/data` | `pomelo` `10.0.10.40/32` | `rw=10.0.10.40/32,no_root_squash` |
 | `zpool/photos` | `/ssd/photos` | `pomelo` `10.0.10.40/32` | `rw=10.0.10.40/32,no_root_squash` |
@@ -45,6 +45,10 @@ is not on the LAN and was unreachable. They were changed to pomelo's address on
 ```bash
 # Example: allow the whole LAN
 sudo zfs set sharenfs='rw=10.0.10.0/24,no_root_squash' hdd/data
+
+# Multiple /32 clients: repeat the rw= option per host (a bare second host
+# parses as an unknown option and fails with "invalid options")
+sudo zfs set sharenfs='rw=10.0.10.40/32,rw=10.0.10.44/32,no_root_squash,no_all_squash' hdd/data
 
 # Inspect
 zfs get sharenfs hdd/data hdd/backup hdd/mediaSrv zpool/data zpool/photos
@@ -92,6 +96,38 @@ ip route get 10.0.10.72   # must be: dev enp9s0 ... src 10.0.10.40
 If pomelo accepts the route, NFS traffic goes over `tailscale0` with source
 `100.127.87.100`, which no export allows, and mounts fail with
 `access denied by server`.
+
+### lemon (living-room PC, 10.0.10.44)
+
+`hosts/lemon/nfs.nix` mounts at the same path convention as pomelo:
+
+```
+10.0.10.72:/hdd/data      /home/rhuang/NAS/hdd/data      nfs4  rw,noatime,hard,_netdev,nofail,x-systemd.automount,x-systemd.idle-timeout=10min,x-systemd.mount-timeout=30s  0 0
+10.0.10.72:/hdd/mediaSrv  /home/rhuang/NAS/hdd/mediaSrv  nfs4  rw,noatime,hard,_netdev,nofail,x-systemd.automount,x-systemd.idle-timeout=10min,x-systemd.mount-timeout=30s  0 0
+```
+
+`hdd/data` carries the Switch game library (server side: the repeated-`rw=`
+sharenfs above, added 2026-12-30 when the Eden setup moved to lemon);
+`hdd/mediaSrv` is LAN-wide already, so media needs no server change.
+
+**Ownership gotcha (2026-12-30)**: lemon's rhuang (uid 1000, primary gid
+100 `users`) could traverse the mount as root but not as a user — the
+server-side check honored only primary/owner bits for lemon's credentials
+(supplementary gid 3000 worked via `sg storage` but not in a normal
+session; pomelo's supplementary gids are honored; both clients run the same
+6.18.71 kernel, satsuma 7.2.12 — mechanism unresolved). Tree was
+`root:3000 0770` at `hdd/data` and `uid3000:3000 2770` at
+`SwitchPirates/` + `games/`, so group-3000 traversal was required.
+Fixed server-side with owner bits (gid-mechanism-independent):
+
+```
+chown 1000:3000 /hdd/data /hdd/data/SwitchPirates
+chown -R 1000:3000 /hdd/data/SwitchPirates/games
+```
+
+Verified from a regular lemon session. Note satsuma's gid 3000 is named
+`media` (no `storage` group exists in satsuma's group DB) — gids travel as
+numbers on the wire; names are local to each host.
 
 ### lime
 

@@ -2,6 +2,7 @@
   imports = [
     ./hardware-configuration.nix
     ./games.nix
+    ./nfs.nix
     ./packages.nix
   ];
 
@@ -25,9 +26,13 @@
     pulse.enable = true;
   };
 
+  # GID 3000 matches satsuma's `storage` group (see docs/NFS.md): NFS maps
+  # numerically, so rhuang needs group 3000 to read the NAS game library.
+  users.groups.storage.gid = 3000;
+
   users.users.rhuang = {
     description = "Rui Huang";
-    extraGroups = [ "networkmanager" ];
+    extraGroups = [ "networkmanager" "storage" ];
   };
 
   system.stateVersion = "26.05";

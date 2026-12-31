@@ -1,4 +1,12 @@
 {
+  imports = [ ./eden.nix ];
+
+  # 4 GiB compressed swap on the 16 GiB living-room PC.
+  zramSwap = {
+    enable = true;
+    memoryPercent = 25;
+  };
+
   programs.steam.enable = true;
 
   services.displayManager.defaultSession = "plasma";
